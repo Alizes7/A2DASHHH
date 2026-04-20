@@ -4,10 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>A2 Consultores — Sistema Integrado de Gestão</title>
+
+<!-- Excel via CDN confiável -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<!-- Fonte Inter (padrão) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
 <style>
-/* Todo o seu CSS permanece igual (não alterei para manter fidelidade) */
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
   --ink:#0A0E14;--ink2:#141920;--ink3:#1C2430;--ink4:#242E3C;
@@ -19,258 +24,1423 @@
   --blue:#3B82F6;--bluel:#93C5FD;
   --purple:#8B5CF6;
   --r:6px;--r2:10px;--r3:16px;
-  --font-head:'Syne',sans-serif;
-  --font-body:'DM Sans',sans-serif;
+  --font-head:'Inter',system-ui,-apple-system,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,sans-serif;
   --font-mono:'IBM Plex Mono',monospace;
   --sidebar:240px;
 }
-body{font-family:var(--font-body);background:var(--ink);color:var(--snow);min-height:100vh;line-height:1.55;font-size:14px;overflow-x:hidden}
+body{
+  font-family:var(--font-body);
+  background:var(--ink);
+  color:var(--snow);
+  min-height:100vh;
+  line-height:1.6;
+  font-size:15px;
+  overflow-x:hidden;
+}
 .root{display:flex;min-height:100vh}
 .sidebar{width:var(--sidebar);background:var(--ink2);border-right:1px solid rgba(255,255,255,.05);display:flex;flex-direction:column;position:fixed;height:100vh;overflow-y:auto;z-index:200}
 .main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
-/* ... resto do seu CSS mantido igual ... */
+
+/* Sidebar */
+.sb-top{padding:20px 18px 14px}
+.sb-logo{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.sb-mark{width:36px;height:36px;background:var(--a2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:800;font-size:14px;color:var(--ink);letter-spacing:-1px;flex-shrink:0}
+.sb-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--white);line-height:1.1}
+.sb-sub{font-size:9px;font-family:var(--font-mono);color:var(--a2);letter-spacing:1px;text-transform:uppercase;margin-top:1px}
+.sb-search{position:relative;margin-bottom:6px}
+.sb-search input{width:100%;background:var(--ink3);border:1px solid var(--steel);border-radius:var(--r);padding:8px 10px 8px 30px;color:var(--fog2);font-size:12px;font-family:var(--font-body);outline:none;transition:.2s}
+.sb-search input:focus{border-color:var(--a2);color:var(--white)}
+.sb-search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.5}
+.sb-nav{flex:1;padding:0 10px}
+.sb-group{margin-bottom:16px}
+.sb-label{font-size:10px;font-family:var(--font-mono);color:var(--fog);text-transform:uppercase;letter-spacing:1.2px;padding:0 8px 6px}
+.sb-link{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);color:var(--fog2);font-size:13px;font-weight:500;cursor:pointer;transition:.15s;margin-bottom:2px;text-decoration:none}
+.sb-link:hover{background:rgba(255,255,255,.04);color:var(--white)}
+.sb-link.on{background:var(--ink3);color:var(--a2);font-weight:600}
+.sb-link svg{width:16px;height:16px;opacity:.7;flex-shrink:0}
+.sb-link.on svg{opacity:1;color:var(--a2)}
+.sb-bottom{padding:14px 18px;border-top:1px solid rgba(255,255,255,.05)}
+.sb-user{display:flex;align-items:center;gap:10px}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:var(--steel);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--white)}
+.sb-uinfo{flex:1;min-width:0}
+.sb-uname{font-size:12px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:10px;color:var(--fog);font-family:var(--font-mono)}
+
+/* Topbar */
+.topbar{height:56px;background:var(--ink2);border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100}
+.top-left{display:flex;align-items:center;gap:16px}
+.top-breadcrumb{font-size:12px;color:var(--fog)}
+.top-breadcrumb span{color:var(--a2);font-weight:600}
+.top-right{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;border:none;transition:.15s;white-space:nowrap}
+.btn-prim{background:var(--a2);color:var(--ink)}
+.btn-prim:hover{background:var(--a2l)}
+.btn-sec{background:var(--ink3);color:var(--snow);border:1px solid var(--steel)}
+.btn-sec:hover{background:var(--ink4)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn svg{width:14px;height:14px}
+.top-icon{width:36px;height:36px;border-radius:var(--r);background:var(--ink3);border:1px solid var(--steel);display:flex;align-items:center;justify-content:center;color:var(--fog2);cursor:pointer;transition:.15s;position:relative}
+.top-icon:hover{background:var(--ink4);color:var(--white)}
+.top-icon svg{width:16px;height:16px}
+.badge{position:absolute;top:-2px;right:-2px;width:16px;height:16px;background:var(--red);color:#fff;font-size:9px;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono)}
+
+/* Pages */
+.page{display:none;padding:24px;animation:fadeIn .3s ease}
+.page.on{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Cards */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:20px}
+.card{background:var(--ink2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r2);padding:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:.5px}
+.card-title-sm{font-size:11px}
+.card-sub{font-size:12px;color:var(--fog);margin-top:2px}
+.card-val{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--white);line-height:1}
+.card-val-sm{font-size:22px}
+.card-delta{font-size:11px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:4px}
+.card-delta.up{color:var(--a2)}
+.card-delta.down{color:var(--red)}
+.card-bar{height:4px;background:var(--ink3);border-radius:2px;margin-top:10px;overflow:hidden}
+.card-bar>div{height:100%;border-radius:2px;transition:width .6s ease}
+.card-icon{width:36px;height:36px;border-radius:var(--r);display:flex;align-items:center;justify-content:center}
+.card-icon svg{width:18px;height:18px}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--ink2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r2);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.kpi-icon{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kpi-icon svg{width:20px;height:20px}
+.kpi-info{flex:1}
+.kpi-label{font-size:11px;color:var(--fog);font-weight:500;margin-bottom:2px}
+.kpi-val{font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--white)}
+.kpi-delta{font-size:11px;font-weight:600}
+
+/* Tables */
+.table-wrap{background:var(--ink2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r2);overflow:hidden}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:13px}
+.table-wrap th{background:var(--ink3);color:var(--fog);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:10px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05)}
+.table-wrap td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.03);color:var(--snow);vertical-align:middle}
+.table-wrap tr:hover td{background:rgba(255,255,255,.02)}
+.table-wrap tr:last-child td{border-bottom:none}
+.tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.tag-green{background:rgba(0,201,167,.12);color:var(--a2)}
+.tag-amber{background:rgba(245,158,11,.12);color:var(--amber)}
+.tag-red{background:rgba(239,68,68,.12);color:var(--red)}
+.tag-blue{background:rgba(59,130,246,.12);color:var(--blue)}
+.tag-purple{background:rgba(139,92,246,.12);color:var(--purple)}
+.tag-gray{background:rgba(255,255,255,.06);color:var(--fog)}
+
+/* Progress */
+.progress-ring{width:120px;height:120px;position:relative}
+.progress-ring svg{transform:rotate(-90deg)}
+.progress-ring circle{fill:none;stroke-width:8}
+.progress-ring .bg{stroke:var(--ink3)}
+.progress-ring .fill{stroke:var(--a2);stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.progress-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.progress-num{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--white)}
+.progress-label{font-size:10px;color:var(--fog);text-transform:uppercase;letter-spacing:1px}
+
+/* Checklist */
+.checklist{display:flex;flex-direction:column;gap:8px}
+.check-item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--ink3);border-radius:var(--r);cursor:pointer;transition:.15s;border:1px solid transparent}
+.check-item:hover{border-color:rgba(255,255,255,.08)}
+.check-item.done{opacity:.5}
+.check-item.done .check-text{text-decoration:line-through;color:var(--fog)}
+.check-box{width:18px;height:18px;border:2px solid var(--steel);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s}
+.check-item.done .check-box{background:var(--a2);border-color:var(--a2)}
+.check-item.done .check-box svg{display:block}
+.check-box svg{display:none;width:12px;height:12px;color:var(--ink)}
+.check-text{font-size:13px;color:var(--snow);font-weight:500}
+.check-meta{font-size:11px;color:var(--fog);margin-left:auto;white-space:nowrap}
+
+/* Forms */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:12px;font-weight:600;color:var(--fog2)}
+.form-input,.form-select{background:var(--ink3);border:1px solid var(--steel);border-radius:var(--r);padding:9px 12px;color:var(--white);font-size:13px;font-family:var(--font-body);outline:none;transition:.2s}
+.form-input:focus,.form-select:focus{border-color:var(--a2)}
+.form-input::placeholder{color:var(--fog)}
+textarea.form-input{resize:vertical;min-height:80px}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:500;padding:20px}
+.modal-overlay.on{display:flex}
+.modal{background:var(--ink2);border:1px solid rgba(255,255,255,.08);border-radius:var(--r3);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 25px 50px rgba(0,0,0,.5)}
+.modal-head{padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--white)}
+.modal-close{width:28px;height:28px;border-radius:var(--r);background:var(--ink3);border:none;color:var(--fog);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.modal-close:hover{background:var(--red);color:#fff}
+.modal-body{padding:20px}
+.modal-foot{padding:14px 20px;border-top:1px solid rgba(255,255,255,.05);display:flex;justify-content:flex-end;gap:8px}
+
+/* Loader */
+.page-loader{position:fixed;inset:0;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .4s}
+.page-loader.hidden{opacity:0;pointer-events:none}
+.loader-mark{width:56px;height:56px;background:var(--a2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:800;font-size:20px;color:var(--ink);margin-bottom:16px;animation:pulse 1.5s ease infinite}
+.loader-txt{font-size:14px;color:var(--fog);font-weight:500}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+/* Toast */
+.toast-area{position:fixed;bottom:20px;right:20px;z-index:600;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--ink2);border:1px solid rgba(255,255,255,.08);border-radius:var(--r2);padding:12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:slideIn .3s ease;min-width:280px;max-width:380px}
+.toast.ok{border-left:3px solid var(--a2)}
+.toast.err{border-left:3px solid var(--red)}
+.toast-icon{width:20px;height:20px;flex-shrink:0}
+.toast-msg{font-size:13px;font-weight:500;color:var(--snow)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
+.toast-out{animation:slideOut .3s ease forwards}
+@keyframes slideOut{to{transform:translateX(100%);opacity:0}}
+
+/* Charts placeholder */
+.chart-h{height:200px;background:var(--ink3);border-radius:var(--r);display:flex;align-items:center;justify-content:center;color:var(--fog);font-size:12px;font-family:var(--font-mono)}
+
+/* Timeline */
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--ink3)}
+.tl-item{position:relative;padding-bottom:16px}
+.tl-dot{position:absolute;left:-24px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--ink3);border:3px solid var(--ink2);display:flex;align-items:center;justify-content:center}
+.tl-dot.done{background:var(--a2);border-color:var(--a2d)}
+.tl-dot svg{width:8px;height:8px;color:var(--ink);display:none}
+.tl-dot.done svg{display:block}
+.tl-date{font-size:10px;font-family:var(--font-mono);color:var(--fog);margin-bottom:2px}
+.tl-title{font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px}
+.tl-desc{font-size:12px;color:var(--fog)}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid rgba(255,255,255,.05);padding-bottom:8px}
+.tab{padding:6px 12px;border-radius:var(--r);font-size:12px;font-weight:600;color:var(--fog);cursor:pointer;transition:.15s;border:none;background:none;font-family:var(--font-body)}
+.tab:hover{color:var(--snow)}
+.tab.on{background:var(--ink3);color:var(--a2)}
+
+/* Responsive */
 @media(max-width:960px){
   :root{--sidebar:0px}
   .sidebar{display:none}
   .main{margin-left:0}
-  .g4{grid-template-columns:1fr 1fr}
-  .g3{grid-template-columns:1fr}
-  .g2{grid-template-columns:1fr}
-  .kanban{grid-template-columns:1fr 1fr}
-  .regime-grid{grid-template-columns:1fr 1fr}
-  .fr3,.fr4{grid-template-columns:1fr}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .grid-4{grid-template-columns:1fr}
+  .topbar{padding:0 12px}
+  .page{padding:12px}
 }
 </style>
 </head>
 <body>
+
 <!-- LOADER -->
 <div class="page-loader" id="pageLoader">
   <div class="loader-mark">A2</div>
   <div class="loader-txt">Carregando dados...</div>
 </div>
+
+<!-- TOAST -->
 <div class="toast-area" id="toastArea"></div>
 
-<!-- MODAIS (mantidos iguais) -->
-<!-- ... todos os modais (modalTask, modalEvento, modalEmpresa, modalReset, modalImport) permanecem como você tinha ... -->
-
-<div class="root">
-  <!-- SIDEBAR + MAIN + CONTENT -->
-  <!-- Todo o seu HTML da sidebar, topbar e páginas (dashboard, empresas, cronograma, etc.) permanece igual até aqui -->
-
-  <!-- ===== RESULTADOS ===== -->
-  <div class="page" id="p-resultados">
-    <div class="sh">
-      <div class="sh-top">
-        <div><h2>Score & Resultados</h2><p>Análise consolidada do diagnóstico tributário</p></div>
-        <button class="btn btn-amber" onclick="exportarExcel()">📥 Exportar Relatório Excel</button>
-      </div>
+<!-- MODAIS -->
+<div class="modal-overlay" id="modalTarefa">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Nova Tarefa</div>
+      <button class="modal-close" onclick="fecharModal('modalTarefa')">✕</button>
     </div>
-    <div class="g2" style="margin-bottom:14px">
-      <div class="card" style="text-align:center">
-        <div class="card-hd" style="justify-content:center"><span class="card-ttl">Score de Saúde Fiscal</span></div>
-        <div class="score-ring-wrap" style="margin:0 auto 12px">
-          <svg width="160" height="160" viewBox="0 0 160 160">
-            <circle cx="80" cy="80" r="66" fill="none" stroke="#1C2430" stroke-width="12"/>
-            <circle id="scoreArc" cx="80" cy="80" r="66" fill="none" stroke="#00C9A7" stroke-width="12" stroke-dasharray="0 415" stroke-linecap="round" transform="rotate(-90 80 80)" style="transition:all .8s ease"/>
-          </svg>
-          <div class="score-inner"><div class="score-num" id="scoreNum">—</div><div class="score-sub">/ 100</div></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Título</label>
+          <input type="text" class="form-input" id="tfTitulo" placeholder="Descrição da tarefa">
         </div>
-        <div id="scoreMsg" style="font-size:12px;color:var(--fog)"></div>
-      </div>
-      <div class="card">
-        <div class="card-hd"><span class="card-ttl"><span>📄</span> Resumo Executivo</span></div>
-        <div id="res-exec" style="font-size:12px;color:var(--fog2);line-height:2"></div>
+        <div class="form-group">
+          <label class="form-label">Responsável</label>
+          <select class="form-select" id="tfResp">
+            <option>João Silva</option>
+            <option>Maria Santos</option>
+            <option>Pedro Costa</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prazo</label>
+          <input type="date" class="form-input" id="tfPrazo">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prioridade</label>
+          <select class="form-select" id="tfPrior">
+            <option value="normal">Normal</option>
+            <option value="alta">Alta</option>
+            <option value="urgente">Urgente</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="tfStatus">
+            <option value="pendente">Pendente</option>
+            <option value="andamento">Em Andamento</option>
+            <option value="concluida">Concluída</option>
+          </select>
+        </div>
       </div>
     </div>
-    <div class="card" style="margin-bottom:14px">
-      <div class="card-hd"><span class="card-ttl"><span>⚠️</span> Riscos Identificados</span></div>
-      <div id="res-riscos"></div>
-    </div>
-    <div class="card">
-      <div class="card-hd"><span class="card-ttl"><span>📊</span> Indicadores por Área</span></div>
-      <div id="res-ind"></div>
+    <div class="modal-foot">
+      <button class="btn btn-sec" onclick="fecharModal('modalTarefa')">Cancelar</button>
+      <button class="btn btn-prim" onclick="salvarTarefa()">Salvar Tarefa</button>
     </div>
   </div>
 </div>
 
+<div class="modal-overlay" id="modalMarco">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Novo Marco</div>
+      <button class="modal-close" onclick="fecharModal('modalMarco')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Nome do Marco</label>
+          <input type="text" class="form-input" id="mcNome" placeholder="Ex: Entrega do PPR">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data Prevista</label>
+          <input type="date" class="form-input" id="mcData">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Responsável</label>
+          <select class="form-select" id="mcResp">
+            <option>João Silva</option>
+            <option>Maria Santos</option>
+            <option>Pedro Costa</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-sec" onclick="fecharModal('modalMarco')">Cancelar</button>
+      <button class="btn btn-prim" onclick="salvarMarco()">Salvar Marco</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalReset">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head">
+      <div class="modal-title">⚠️ Resetar Sistema</div>
+      <button class="modal-close" onclick="fecharModal('modalReset')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--fog);line-height:1.6">Tem certeza que deseja resetar todos os dados? Esta ação não pode ser desfeita.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-sec" onclick="fecharModal('modalReset')">Cancelar</button>
+      <button class="btn btn-prim" style="background:var(--red)" onclick="resetarSistema()">Sim, Resetar</button>
+    </div>
+  </div>
+</div>
+
+<div class="root">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo">
+        <div class="sb-mark">A2</div>
+        <div>
+          <div class="sb-name">A2 Consultores</div>
+          <div class="sb-sub">Sistema Integrado</div>
+        </div>
+      </div>
+      <div class="sb-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="Buscar..." id="buscaGlobal" onkeyup="buscarGlobal()">
+      </div>
+    </div>
+    
+    <nav class="sb-nav">
+      <div class="sb-group">
+        <div class="sb-label">Principal</div>
+        <a class="sb-link on" onclick="nav('dash',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a class="sb-link" onclick="nav('clientes',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Clientes
+        </a>
+        <a class="sb-link" onclick="nav('tarefas',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Tarefas
+        </a>
+        <a class="sb-link" onclick="nav('fiscal',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Fiscal
+        </a>
+      </div>
+      
+      <div class="sb-group">
+        <div class="sb-label">Relatórios</div>
+        <a class="sb-link" onclick="nav('diagnostico',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          Diagnóstico
+        </a>
+        <a class="sb-link" onclick="nav('analise',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Análise
+        </a>
+      </div>
+      
+      <div class="sb-group">
+        <div class="sb-label">Sistema</div>
+        <a class="sb-link" onclick="abrirModal('modalReset')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          Resetar
+        </a>
+        <a class="sb-link" onclick="exportarExcel()" id="xlsBtnSidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar Excel
+        </a>
+      </div>
+    </nav>
+    
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar">JS</div>
+        <div class="sb-uinfo">
+          <div class="sb-uname">João Silva</div>
+          <div class="sb-urole">Consultor Tributário</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="top-left">
+        <div class="top-breadcrumb">A2 Consultores / <span id="pageTitle">Dashboard</span></div>
+      </div>
+      <div class="top-right">
+        <button class="btn btn-sec btn-sm" id="xlsBtnTop" onclick="exportarExcel()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Excel
+        </button>
+        <button class="btn btn-prim btn-sm" onclick="abrirModal('modalTarefa')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nova Tarefa
+        </button>
+        <div class="top-icon" style="position:relative">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge">3</span>
+        </div>
+        <div class="top-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- PÁGINAS -->
+    
+    <!-- DASHBOARD -->
+    <div class="page on" id="dash">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-icon" style="background:rgba(0,201,167,.12)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#00C9A7" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="kpi-info">
+            <div class="kpi-label">Faturamento Total</div>
+            <div class="kpi-val" id="kpiFat">R$ 0</div>
+            <div class="kpi-delta up">+12% vs mês anterior</div>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-icon" style="background:rgba(59,130,246,.12)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          </div>
+          <div class="kpi-info">
+            <div class="kpi-label">Clientes Ativos</div>
+            <div class="kpi-val" id="kpiCli">0</div>
+            <div class="kpi-delta up">+3 novos</div>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-icon" style="background:rgba(245,158,11,.12)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="kpi-info">
+            <div class="kpi-label">Tarefas Pendentes</div>
+            <div class="kpi-val" id="kpiTar">0</div>
+            <div class="kpi-delta down">5 urgentes</div>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-icon" style="background:rgba(139,92,246,.12)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="kpi-info">
+            <div class="kpi-label">Score Fiscal</div>
+            <div class="kpi-val" id="kpiScore">0/100</div>
+            <div class="kpi-delta up">Bom</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" style="grid-column:1/3">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Evolução de Faturamento</div>
+              <div class="card-sub">Últimos 6 meses</div>
+            </div>
+          </div>
+          <div class="chart-h" id="chartFat">[Gráfico de Faturamento]</div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Score Fiscal</div>
+          </div>
+          <div style="display:flex;justify-content:center;padding:10px 0">
+            <div class="progress-ring">
+              <svg width="120" height="120" viewBox="0 0 120 120">
+                <circle class="bg" cx="60" cy="60" r="52"/>
+                <circle class="fill" id="scoreRing" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+              </svg>
+              <div class="progress-text">
+                <div class="progress-num" id="scoreNum">0</div>
+                <div class="progress-label">de 100</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Tarefas Recentes</div>
+            <button class="btn btn-sec btn-sm" onclick="nav('tarefas',null)">Ver Todas</button>
+          </div>
+          <div id="dashTarefas">
+            <div style="text-align:center;padding:20px;color:var(--fog);font-size:13px">Nenhuma tarefa cadastrada</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Próximos Marcos</div>
+            <button class="btn btn-sec btn-sm" onclick="abrirModal('modalMarco')">+ Marco</button>
+          </div>
+          <div class="timeline" id="dashMarcos">
+            <div style="text-align:center;padding:20px;color:var(--fog);font-size:13px">Nenhum marco cadastrado</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="page" id="clientes">
+      <div class="card" style="margin-bottom:16px">
+        <div class="form-grid">
+          <div class="form-group" style="grid-column:1/-1">
+            <label class="form-label">Razão Social *</label>
+            <input type="text" class="form-input" id="fRazao" placeholder="Nome completo da empresa">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nome Fantasia</label>
+            <input type="text" class="form-input" id="fFantasia" placeholder="Nome comercial">
+          </div>
+          <div class="form-group">
+            <label class="form-label">CNPJ</label>
+            <input type="text" class="form-input" id="fCnpj" placeholder="00.000.000/0000-00" maxlength="18" oninput="mascaraCNPJ(this)">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fundação</label>
+            <input type="date" class="form-input" id="fFundacao">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Estado</label>
+            <select class="form-select" id="fEstado">
+              <option value="">Selecione...</option>
+              <option>SP</option><option>RJ</option><option>MG</option><option>RS</option>
+              <option>PR</option><option>SC</option><option>BA</option><option>DF</option>
+              <option>GO</option><option>PE</option><option>CE</option><option>PA</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cidade</label>
+            <input type="text" class="form-input" id="fCidade" placeholder="Cidade">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Funcionários</label>
+            <input type="number" class="form-input" id="fFunc" placeholder="Quantidade">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Porte</label>
+            <select class="form-select" id="fPorte">
+              <option value="">Selecione...</option>
+              <option>MEI</option>
+              <option>ME</option>
+              <option>EPP</option>
+              <option>Médio</option>
+              <option>Grande</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">CNAE</label>
+            <input type="text" class="form-input" id="fCnae" placeholder="Código CNAE">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Atividade Principal</label>
+            <input type="text" class="form-input" id="fAtiv" placeholder="Descrição da atividade">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Faturamento Anual (R$)</label>
+            <input type="number" class="form-input" id="fFat" placeholder="0,00" oninput="calcLucro()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Margem de Lucro (%)</label>
+            <input type="number" class="form-input" id="fLucro" placeholder="0" readonly>
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label class="form-label">Responsável Legal</label>
+            <input type="text" class="form-input" id="fResp" placeholder="Nome completo">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cargo</label>
+            <input type="text" class="form-input" id="fCargo" placeholder="Ex: Diretor">
+          </div>
+          <div class="form-group">
+            <label class="form-label">E-mail</label>
+            <input type="email" class="form-input" id="fEmail" placeholder="email@empresa.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Telefone</label>
+            <input type="tel" class="form-input" id="fTel" placeholder="(00) 00000-0000">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+          <button class="btn btn-sec" onclick="limparForm()">Limpar</button>
+          <button class="btn btn-prim" onclick="salvarCliente()">Salvar Cliente</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Empresa</th>
+              <th>CNPJ</th>
+              <th>Estado</th>
+              <th>Faturamento</th>
+              <th>Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbClientes">
+            <tr><td colspan="6" style="text-align:center;color:var(--fog)">Nenhum cliente cadastrado</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAREFAS -->
+    <div class="page" id="tarefas">
+      <div class="card" style="margin-bottom:16px">
+        <div class="tabs">
+          <button class="tab on" onclick="filtrarTarefas('todas',this)">Todas</button>
+          <button class="tab" onclick="filtrarTarefas('pendente',this)">Pendentes</button>
+          <button class="tab" onclick="filtrarTarefas('andamento',this)">Em Andamento</button>
+          <button class="tab" onclick="filtrarTarefas('concluida',this)">Concluídas</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarefa</th>
+                <th>Responsável</th>
+                <th>Prazo</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbTarefas">
+              <tr><td colspan="6" style="text-align:center;color:var(--fog)">Nenhuma tarefa cadastrada</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FISCAL -->
+    <div class="page" id="fiscal">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Obrigações Acessórias</div>
+          </div>
+          <div class="checklist" id="checkObrig">
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">SPED Fiscal (ICMS/IPI)</div>
+              <div class="check-meta">Mensal</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">SPED Contábil (ECD)</div>
+              <div class="check-meta">Anual</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">EFD-Reinf</div>
+              <div class="check-meta">Mensal</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">DCTFWeb</div>
+              <div class="check-meta">Mensal</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">DIRF</div>
+              <div class="check-meta">Anual</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">ECF (Escrituração Contábil Fiscal)</div>
+              <div class="check-meta">Anual</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Alertas Fiscais</div>
+          </div>
+          <div id="alertasFiscal" style="display:flex;flex-direction:column;gap:10px">
+            <div style="padding:12px;background:rgba(245,158,11,.08);border-left:3px solid var(--amber);border-radius:0 var(--r) var(--r) 0">
+              <div style="font-weight:600;color:var(--amber);font-size:12px;margin-bottom:4px">⚠️ Prazo Próximo</div>
+              <div style="font-size:13px;color:var(--snow)">SPED Fiscal vence em 5 dias</div>
+            </div>
+            <div style="padding:12px;background:rgba(239,68,68,.08);border-left:3px solid var(--red);border-radius:0 var(--r) var(--r) 0">
+              <div style="font-weight:600;color:var(--red);font-size:12px;margin-bottom:4px">❌ Pendência</div>
+              <div style="font-size:13px;color:var(--snow)">EFD-Reinf do mês anterior não transmitida</div>
+            </div>
+            <div style="padding:12px;background:rgba(0,201,167,.08);border-left:3px solid var(--a2);border-radius:0 var(--r) var(--r) 0">
+              <div style="font-weight:600;color:var(--a2);font-size:12px;margin-bottom:4px">✅ Em Dia</div>
+              <div style="font-size:13px;color:var(--snow)">DCTFWeb transmitida com sucesso</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <div class="card-title">Calendário Fiscal</div>
+        </div>
+        <div class="grid-4" id="calFiscal">
+          <div class="card" style="background:var(--ink3)">
+            <div class="card-title-sm" style="color:var(--a2);margin-bottom:8px">JAN</div>
+            <div style="font-size:12px;color:var(--fog);line-height:1.8">
+              • SPED Fiscal (15)<br>
+              • EFD-Reinf (20)<br>
+              • DCTFWeb (15)
+            </div>
+          </div>
+          <div class="card" style="background:var(--ink3)">
+            <div class="card-title-sm" style="color:var(--a2);margin-bottom:8px">FEV</div>
+            <div style="font-size:12px;color:var(--fog);line-height:1.8">
+              • SPED Fiscal (15)<br>
+              • EFD-Reinf (20)<br>
+              • DIRF (28)
+            </div>
+          </div>
+          <div class="card" style="background:var(--ink3)">
+            <div class="card-title-sm" style="color:var(--a2);margin-bottom:8px">MAR</div>
+            <div style="font-size:12px;color:var(--fog);line-height:1.8">
+              • SPED Fiscal (15)<br>
+              • EFD-Reinf (20)<br>
+              • ECF (31)
+            </div>
+          </div>
+          <div class="card" style="background:var(--ink3)">
+            <div class="card-title-sm" style="color:var(--a2);margin-bottom:8px">ABR</div>
+            <div style="font-size:12px;color:var(--fog);line-height:1.8">
+              • SPED Fiscal (15)<br>
+              • EFD-Reinf (20)<br>
+              • ECD (30)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIAGNÓSTICO -->
+    <div class="page" id="diagnostico">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Diagnóstico Tributário</div>
+            <div class="card-sub">Análise completa da situação fiscal</div>
+          </div>
+          <div class="progress-ring" style="width:60px;height:60px">
+            <svg width="60" height="60" viewBox="0 0 60 60">
+              <circle class="bg" cx="30" cy="30" r="26" stroke-width="5"/>
+              <circle class="fill" id="diagRing" cx="30" cy="30" r="26" stroke-width="5" stroke-dasharray="163.36" stroke-dashoffset="163.36"/>
+            </svg>
+            <div class="progress-text">
+              <div class="progress-num" style="font-size:18px" id="diagScore">0</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="checklist" style="margin-top:16px" id="diagCheck">
+          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
+            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="check-text">Regularidade fiscal atualizada (CNPJ ativo)</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
+            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="check-text">Obrigações acessórias em dia</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
+            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="check-text">Apuração de impostos correta</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
+            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="check-text">Documentação contábil organizada</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
+            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="check-text">Contratos e notas fiscais adequados</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
+            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="check-text">Benefícios fiscais aproveitados</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
+            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="check-text">Planejamento tributário estruturado</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
+            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="check-text">Processos internos documentados</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
+            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="check-text">Equipe capacitada e treinada</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
+            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="check-text">Tecnologia e sistemas atualizados</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Riscos Identificados</div>
+          </div>
+          <div id="diagRiscos" style="display:flex;flex-direction:column;gap:8px">
+            <div style="padding:10px 12px;background:rgba(239,68,68,.08);border-radius:var(--r);font-size:13px;color:var(--snow)">
+              <span style="color:var(--red);font-weight:600">Alto:</span> Pendências na Receita Federal
+            </div>
+            <div style="padding:10px 12px;background:rgba(245,158,11,.08);border-radius:var(--r);font-size:13px;color:var(--snow)">
+              <span style="color:var(--amber);font-weight:600">Médio:</span> Atraso em obrigações mensais
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Oportunidades</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="padding:10px 12px;background:rgba(0,201,167,.08);border-radius:var(--r);font-size:13px;color:var(--snow)">
+              <span style="color:var(--a2);font-weight:600">Economia:</span> Aproveitar créditos de PIS/COFINS
+            </div>
+            <div style="padding:10px 12px;background:rgba(59,130,246,.08);border-radius:var(--r);font-size:13px;color:var(--snow)">
+              <span style="color:var(--blue);font-weight:600">Processo:</span> Automatizar SPED Fiscal
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANÁLISE -->
+    <div class="page" id="analise">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Comparativo de Regimes</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Regime</th>
+                  <th>Alíquota Efetiva</th>
+                  <th>Carga Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="tag tag-green">Simples</span></td>
+                  <td id="aliqSimples">—</td>
+                  <td id="cargaSimples">—</td>
+                </tr>
+                <tr>
+                  <td><span class="tag tag-blue">Lucro Presumido</span></td>
+                  <td id="aliqPresumido">—</td>
+                  <td id="cargaPresumido">—</td>
+                </tr>
+                <tr>
+                  <td><span class="tag tag-purple">Lucro Real</span></td>
+                  <td id="aliqReal">—</td>
+                  <td id="cargaReal">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Projeção de Economia</div>
+          </div>
+          <div style="padding:20px 0;text-align:center">
+            <div class="card-val" id="projEconomia" style="color:var(--a2)">R$ 0</div>
+            <div style="font-size:13px;color:var(--fog);margin-top:8px">Economia anual estimada com planejamento</div>
+            <div class="card-bar" style="margin-top:16px">
+              <div style="width:0%;background:var(--a2)" id="projBar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
 <script>
-// ===================== XLSX — carregamento dinâmico =====================
-let xlsxReady = false;
-function loadXLSX() {
-  return new Promise((resolve, reject) => {
-    if (typeof XLSX !== 'undefined') { xlsxReady = true; resolve(); return; }
-    const s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-    s.onload = () => { xlsxReady = true; resolve(); };
-    s.onerror = () => reject(new Error('Falha ao carregar biblioteca XLSX'));
-    document.head.appendChild(s);
-  });
+// ===================== ESTADO GLOBAL =====================
+const S = {
+  fd: JSON.parse(localStorage.getItem('a2_fd')) || {},
+  tarefas: JSON.parse(localStorage.getItem('a2_tarefas')) || [],
+  marcos: JSON.parse(localStorage.getItem('a2_marcos')) || [],
+  score: parseInt(localStorage.getItem('a2_score')) || 0,
+  page: localStorage.getItem('a2_page') || 'dash'
+};
+
+// ===================== UTILS =====================
+const $ = id => document.getElementById(id);
+const save = () => {
+  localStorage.setItem('a2_fd', JSON.stringify(S.fd));
+  localStorage.setItem('a2_tarefas', JSON.stringify(S.tarefas));
+  localStorage.setItem('a2_marcos', JSON.stringify(S.marcos));
+  localStorage.setItem('a2_score', S.score);
+  localStorage.setItem('a2_page', S.page);
+};
+
+function toast(msg, tipo='ok', dur=3000) {
+  const area = $('toastArea');
+  const div = document.createElement('div');
+  div.className = `toast ${tipo}`;
+  const cor = tipo==='ok' ? '#00C9A7' : '#EF4444';
+  div.innerHTML = `
+    <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="2">
+      ${tipo==='ok' 
+        ? '<polyline points="20 6 9 17 4 12"/>' 
+        : '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>'}
+    </svg>
+    <span class="toast-msg">${msg}</span>
+  `;
+  area.appendChild(div);
+  setTimeout(() => {
+    div.classList.add('toast-out');
+    setTimeout(() => div.remove(), 300);
+  }, dur);
 }
 
-// ===================== STATE =====================
-const MASTER_KEY = 'a2v4_master_db';
-const ACTIVE_KEY = 'a2v4_active_emp';
-let DB = { empresas: [], version: 2 };
-let empresaAtiva = null;
-let saveTimer = null;
+function abrirModal(id) { $(id).classList.add('on'); }
+function fecharModal(id) { $(id).classList.remove('on'); }
 
-function novaEmpresa(id, nome, cnpj, fantasia, obs) {
-  return {
-    id: id || Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
-    nome: nome || 'Nova Empresa',
-    cnpj: cnpj || '',
-    fantasia: fantasia || '',
-    obs: obs || '',
-    criadaEm: new Date().toISOString(),
-    fd: {},
-    regime: '',
-    checklist: {},
-    tarefas: [],
-    eventos: [],
-    score: 0,
-    savedAt: null
+function nav(page, el) {
+  S.page = page;
+  save();
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  $(page).classList.add('on');
+  document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('on'));
+  if (el) el.classList.add('on');
+  $('pageTitle').textContent = {
+    dash:'Dashboard', clientes:'Clientes', tarefas:'Tarefas', 
+    fiscal:'Fiscal', diagnostico:'Diagnóstico', analise:'Análise'
+  }[page] || 'Dashboard';
+  upDash();
+}
+
+function mascaraCNPJ(el) {
+  let v = el.value.replace(/\D/g,'');
+  v = v.replace(/^(\d{2})(\d)/,'$1.$2');
+  v = v.replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3');
+  v = v.replace(/\.(\d{3})(\d)/,'.$1/$2');
+  v = v.replace(/(\d{4})(\d)/,'$1-$2');
+  el.value = v;
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  const checks = document.querySelectorAll('.check-item.done');
+  // Atualiza score baseado em checks
+  const total = document.querySelectorAll('.check-item').length;
+  S.score = Math.round((checks.length / total) * 100);
+  save();
+  upDash();
+}
+
+// ===================== CLIENTES =====================
+function salvarCliente() {
+  const fd = {
+    razao: $('fRazao').value,
+    fantasia: $('fFantasia').value,
+    cnpj: $('fCnpj').value,
+    fundacao: $('fFundacao').value,
+    estado: $('fEstado').value,
+    cidade: $('fCidade').value,
+    funcionarios: $('fFunc').value,
+    porte: $('fPorte').value,
+    cnae: $('fCnae').value,
+    atividade: $('fAtiv').value,
+    faturamento: $('fFat').value,
+    lucro: $('fLucro').value,
+    responsavel: $('fResp').value,
+    cargo: $('fCargo').value,
+    email: $('fEmail').value,
+    telefone: $('fTel').value
   };
+  if (!fd.razao) { toast('Informe a Razão Social', 'err'); return; }
+  S.fd = fd;
+  save();
+  toast('Cliente salvo com sucesso!', 'ok');
+  upDash();
+  upTabelaClientes();
+  calcLucro();
 }
 
-// ===================== PERSISTÊNCIA =====================
-function setSyncStatus(status, label) {
-  const dot = document.getElementById('syncDot');
-  const lbl = document.getElementById('syncLabel');
-  if (dot) dot.className = 'sync-dot ' + status;
-  if (lbl) lbl.textContent = label;
+function limparForm() {
+  document.querySelectorAll('.form-input, .form-select').forEach(el => el.value = '');
+  S.fd = {};
+  save();
+  upDash();
 }
 
-function saveDB() {
-  setSyncStatus('saving', 'Salvando...');
-  try {
-    localStorage.setItem(MASTER_KEY, JSON.stringify(DB));
-    localStorage.setItem(ACTIVE_KEY, empresaAtiva ? empresaAtiva.id : '');
-    setSyncStatus('ok', 'Salvo localmente');
-    const ls = document.getElementById('dLastSave');
-    if (ls) ls.textContent = 'Salvo: ' + new Date().toLocaleTimeString('pt-BR');
-    return true;
-  } catch(e) {
-    setSyncStatus('err', 'Erro ao salvar');
-    console.error('Erro ao salvar:', e);
-    toast('Erro ao salvar: ' + e.message, 'err');
-    return false;
+function calcLucro() {
+  const fat = parseFloat($('fFat').value) || 0;
+  // Simulação: lucro baseado em porte
+  const porte = $('fPorte').value;
+  let margem = 8;
+  if (porte === 'MEI') margem = 25;
+  else if (porte === 'ME') margem = 15;
+  else if (porte === 'EPP') margem = 12;
+  else if (porte === 'Médio') margem = 10;
+  else if (porte === 'Grande') margem = 8;
+  $('fLucro').value = margem;
+  
+  // Atualiza análise
+  if (fat > 0) {
+    const lucro = fat * (margem / 100);
+    const cargaSimples = fat * 0.12; // 12% estimado
+    const cargaPresumido = fat * 0.25;
+    const cargaReal = lucro * 0.34;
+    
+    $('aliqSimples').textContent = '12%';
+    $('cargaSimples').textContent = 'R$ ' + cargaSimples.toLocaleString('pt-BR');
+    $('aliqPresumido').textContent = '25%';
+    $('cargaPresumido').textContent = 'R$ ' + cargaPresumido.toLocaleString('pt-BR');
+    $('aliqReal').textContent = '34%';
+    $('cargaReal').textContent = 'R$ ' + cargaReal.toLocaleString('pt-BR');
+    
+    const economia = Math.max(0, cargaPresumido - cargaSimples);
+    $('projEconomia').textContent = 'R$ ' + economia.toLocaleString('pt-BR');
+    $('projBar').style.width = Math.min(100, (economia/fat)*500) + '%';
   }
 }
 
-// ... (o resto das funções: loadDB, getS, setS, renderEmpresasList, switchEmpresa, etc. permanecem iguais)
-
-// ===================== FUNÇÕES CORRIGIDAS =====================
-
-function formatDate(d) {
-  if (!d) return '—';
-  const [y, m, day] = d.split('-');
-  return `${day}/${m}/${y}`;
+function upTabelaClientes() {
+  const tb = $('tbClientes');
+  if (!S.fd.razao) {
+    tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--fog)">Nenhum cliente cadastrado</td></tr>';
+    return;
+  }
+  const fat = parseFloat(S.fd.faturamento || 0);
+  const score = S.score;
+  let status = '<span class="tag tag-green">Regular</span>';
+  if (score < 50) status = '<span class="tag tag-red">Crítico</span>';
+  else if (score < 80) status = '<span class="tag tag-amber">Atenção</span>';
+  
+  tb.innerHTML = `
+    <tr>
+      <td><strong>${S.fd.razao}</strong><br><span style="font-size:11px;color:var(--fog)">${S.fd.fantasia || ''}</span></td>
+      <td>${S.fd.cnpj || '—'}</td>
+      <td>${S.fd.estado || '—'}</td>
+      <td>${fat ? 'R$ ' + fat.toLocaleString('pt-BR') : '—'}</td>
+      <td><strong>${score}</strong>/100</td>
+      <td>${status}</td>
+    </tr>
+  `;
 }
 
-function esc(s) {
-  if (!s) return '';
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+// ===================== TAREFAS =====================
+let filtroTarefa = 'todas';
 
-function toast(msg, type = 'ok') {
-  const area = document.getElementById('toastArea');
-  const t = document.createElement('div');
-  t.className = `toast ${type}`;
-  t.innerHTML = `<span>${type==='ok'?'✓':type==='warn'?'⚠️':'✗'}</span><span>${esc(msg)}</span>`;
-  area.appendChild(t);
-  setTimeout(() => {
-    t.style.opacity = '0';
-    t.style.transform = 'translateX(30px)';
-    setTimeout(() => t.remove(), 300);
-  }, 3000);
-}
-
-// ===================== RENDER RISCOS (CORRIGIDO) =====================
-function renderRiscosD() {
-  const s = getS();
-  const f = s.fd || {};
-  const el = document.getElementById('res-riscos');
-  if (!el) return;
-
-  const rs = [];
-  if (parseFloat(f.divida || 0) > 0) rs.push({t:'high', d:'Dívida tributária ativa — regularização imediata necessária'});
-  if (f.certidao && f.certidao !== 'Todas em dia') rs.push({t:'high', d:'Certidões negativas com pendências — risco operacional'});
-  if (parseFloat(f.contencioso || 0) > 0) rs.push({t:'med', d:'Contencioso fiscal em aberto: R$ ' + parseFloat(f.contencioso).toLocaleString('pt-BR')});
-  if (f['sped-cont'] === 'Atrasado') rs.push({t:'med', d:'SPED Contábil com entrega atrasada — multa automática'});
-
-  const atrasados = (s.eventos || []).filter(e => e.status === 'atrasado');
-  atrasados.forEach(e => rs.push({t:'high', d:`Marco atrasado: "${e.titulo}"`}));
-
-  if (!rs.length) rs.push({t:'low', d:'Nenhum risco crítico identificado'});
-
-  const cls = {high:'risk-high', med:'risk-med', low:'risk-low'};
-  const ico = {high:'🔴', med:'🟡', low:'🟢'};
-
-  el.innerHTML = rs.map(r => `
-    <div class="risk ${cls[r.t]}">
-      <div class="risk-ico">${ico[r.t]}</div>
-      <div class="risk-desc">${esc(r.d)}</div>
-    </div>
-  `).join('');
-}
-
-// ===================== RENDER INDICADORES (CORRIGIDO) =====================
-function renderInd() {
-  const s = getS();
-  const f = s.fd || {};
-  const el = document.getElementById('res-ind');
-  if (!el) return;
-
-  const countCL = (keys) => {
-    let done = 0, total = 0;
-    keys.forEach(k => {
-      const items = CL_DATA[k] || [];
-      total += items.length;
-      items.forEach((_, i) => {
-        if (s.checklist[`ck_${k}_${i}`]) done++;
-      });
-    });
-    return total ? Math.round((done / total) * 100) : 0;
+function salvarTarefa() {
+  const t = {
+    id: Date.now(),
+    titulo: $('tfTitulo').value,
+    responsavel: $('tfResp').value,
+    prazo: $('tfPrazo').value,
+    prioridade: $('tfPrior').value,
+    status: $('tfStatus').value
   };
+  if (!t.titulo) { toast('Informe o título da tarefa', 'err'); return; }
+  S.tarefas.push(t);
+  save();
+  toast('Tarefa criada!', 'ok');
+  fecharModal('modalTarefa');
+  $('tfTitulo').value = '';
+  upTarefas();
+  upDash();
+}
 
-  const areas = [
-    {n:'Compliance Geral', p:countCL(['comp_fis','comp_trb','comp_con','comp_soc','comp_lgpd','comp_dig']), c:'var(--a2)'},
-    {n:'Departamento Fiscal', p:countCL(['fiscal_mensal','fiscal_anual']), c:'#3B82F6'},
-    {n:'Departamento Contábil', p:countCL(['contabil_obrig','contabil_sped']), c:'#8B5CF6'},
-    {n:'Departamento Trabalhista', p:countCL(['trab_obrig','trab_digital']), c:'#EC4899'},
-    {n:'Departamento Societário', p:countCL(['soc_docs','soc_licencas']), c:'#F97316'},
-    {n:'Situação da Dívida', p:parseFloat(f.divida||0)>0?20:100, c:'var(--a2)'},
-    {n:'Regime Tributário', p:s.regime?80:20, c:f.certidao==='Todas em dia'?'var(--a2)':'var(--amber)'}
-  ];
+function filtrarTarefas(filtro, el) {
+  filtroTarefa = filtro;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  if (el) el.classList.add('on');
+  upTarefas();
+}
 
-  el.innerHTML = areas.map(a => `
-    <div class="pbar-row">
-      <span class="pbar-lbl">${a.n}</span>
-      <div class="pbar-track"><div class="pbar-fill" style="width:${a.p}%;background:${a.c}"></div></div>
-      <span class="pbar-pct">${a.p}%</span>
+function upTarefas() {
+  const tb = $('tbTarefas');
+  let lista = S.tarefas;
+  if (filtroTarefa !== 'todas') {
+    lista = lista.filter(t => t.status === filtroTarefa);
+  }
+  if (lista.length === 0) {
+    tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--fog)">Nenhuma tarefa encontrada</td></tr>';
+    return;
+  }
+  tb.innerHTML = lista.map(t => {
+    const priorClass = t.prioridade==='urgente'?'tag-red':t.prioridade==='alta'?'tag-amber':'tag-blue';
+    const statusClass = t.status==='concluida'?'tag-green':t.status==='andamento'?'tag-blue':'tag-amber';
+    const statusTxt = t.status==='concluida'?'Concluída':t.status==='andamento'?'Em Andamento':'Pendente';
+    return `
+      <tr>
+        <td>${t.titulo}</td>
+        <td>${t.responsavel}</td>
+        <td>${t.prazo ? new Date(t.prazo).toLocaleDateString('pt-BR') : '—'}</td>
+        <td><span class="tag ${priorClass}">${t.prioridade.toUpperCase()}</span></td>
+        <td><span class="tag ${statusClass}">${statusTxt}</span></td>
+        <td>
+          <button class="btn btn-sec btn-sm" onclick="delTarefa(${t.id})">Excluir</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function delTarefa(id) {
+  S.tarefas = S.tarefas.filter(t => t.id !== id);
+  save();
+  upTarefas();
+  upDash();
+  toast('Tarefa removida', 'ok');
+}
+
+// ===================== MARCOS =====================
+function salvarMarco() {
+  const m = {
+    id: Date.now(),
+    nome: $('mcNome').value,
+    data: $('mcData').value,
+    responsavel: $('mcResp').value,
+    done: false
+  };
+  if (!m.nome) { toast('Informe o nome do marco', 'err'); return; }
+  S.marcos.push(m);
+  save();
+  toast('Marco criado!', 'ok');
+  fecharModal('modalMarco');
+  $('mcNome').value = '';
+  upMarcos();
+  upDash();
+}
+
+function upMarcos() {
+  const area = $('dashMarcos');
+  if (S.marcos.length === 0) {
+    area.innerHTML = '<div style="text-align:center;padding:20px;color:var(--fog);font-size:13px">Nenhum marco cadastrado</div>';
+    return;
+  }
+  area.innerHTML = S.marcos.map(m => `
+    <div class="tl-item">
+      <div class="tl-dot ${m.done?'done':''}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="tl-date">${m.data ? new Date(m.data).toLocaleDateString('pt-BR') : 'Sem data'}</div>
+      <div class="tl-title">${m.nome}</div>
+      <div class="tl-desc">${m.responsavel}</div>
     </div>
   `).join('');
+}
+
+// ===================== DIAGNÓSTICO =====================
+function calcDiagnostico() {
+  const checks = document.querySelectorAll('#diagCheck .check-item.done');
+  const total = document.querySelectorAll('#diagCheck .check-item').length;
+  S.score = Math.round((checks.length / total) * 100);
+  save();
+  
+  $('diagScore').textContent = S.score;
+  const circ = 2 * Math.PI * 26;
+  const offset = circ - (S.score / 100) * circ;
+  $('diagRing').style.strokeDashoffset = offset;
+  
+  upDash();
+}
+
+// ===================== DASHBOARD =====================
+function upDash() {
+  const fat = parseFloat(S.fd.faturamento || 0);
+  $('kpiFat').textContent = fat ? 'R$ ' + fat.toLocaleString('pt-BR') : 'R$ 0';
+  $('kpiCli').textContent = S.fd.razao ? '1' : '0';
+  
+  const pendentes = S.tarefas.filter(t => t.status !== 'concluida').length;
+  $('kpiTar').textContent = pendentes;
+  
+  $('kpiScore').textContent = S.score + '/100';
+  
+  // Score ring
+  const circ = 2 * Math.PI * 52;
+  const offset = circ - (S.score / 100) * circ;
+  const ring = $('scoreRing');
+  if (ring) {
+    ring.style.strokeDasharray = circ;
+    ring.style.strokeDashoffset = offset;
+  }
+  $('scoreNum').textContent = S.score;
+  
+  // Tarefas no dash
+  const dashTar = $('dashTarefas');
+  const recentes = S.tarefas.slice(-5).reverse();
+  if (recentes.length === 0) {
+    dashTar.innerHTML = '<div style="text-align:center;padding:20px;color:var(--fog);font-size:13px">Nenhuma tarefa cadastrada</div>';
+  } else {
+    dashTar.innerHTML = recentes.map(t => {
+      const statusColor = t.status==='concluida'?'var(--a2)':t.status==='andamento'?'var(--blue)':'var(--amber)';
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.03)">
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--white)">${t.titulo}</div>
+            <div style="font-size:11px;color:var(--fog)">${t.responsavel}</div>
+          </div>
+          <div style="width:8px;height:8px;border-radius:50%;background:${statusColor}"></div>
+        </div>
+      `;
+    }).join('');
+  }
+  
+  upMarcos();
+  upTabelaClientes();
+  calcLucro();
+}
+
+// ===================== EXPORTAR EXCEL — VERSÃO CORRIGIDA =====================
+function exportarExcel() {
+  const btns = ['xlsBtnTop','xlsBtnSidebar'];
+  btns.forEach(id => {
+    const b = $(id);
+    if (b) b.innerHTML = '⏳ Gerando...';
+  });
+
+  try {
+    // Verifica se a biblioteca XLSX está carregada
+    if (typeof XLSX === 'undefined') {
+      throw new Error('Biblioteca XLSX não carregada. Aguarde e tente novamente.');
+    }
+
+    const f = S.fd || {};
+    const fat = parseFloat(f.faturamento || 0);
+    const rows = [];
+
+    // Funções auxiliares
+    const emp = () => ['','','','','','',''];
+    const row = (k, v, k2, v2) => [k || '', String(v || ''), k2 || '', String(v2 || ''), '', '', ''];
+
+    // Cabeçalho
+    rows.push(['RELATÓRIO DE DIAGNÓSTICO TRIBUTÁRIO — A2 CONSULTORES', '', '', '', '', '', '']);
+    rows.push(['Data:', new Date().toLocaleString('pt-BR'), '', 'Score Fiscal:', (S.score || 0) + '/100', '', '']);
+    rows.push(emp());
+
+    // 1. DADOS DA EMPRESA
+    rows.push(['1. DADOS DA EMPRESA', '', '', '', '', '', '']);
+    rows.push(emp());
+    rows.push(row('Razão Social', f.razao, 'Nome Fantasia', f.fantasia));
+    rows.push(row('CNPJ', f.cnpj, 'Fundação', f.fundacao));
+    rows.push(row('Estado', f.estado, 'Cidade', f.cidade));
+    rows.push(row('Funcionários', f.funcionarios, 'Porte', f.porte));
+    rows.push(row('CNAE', f.cnae, 'Atividade', f.atividade));
+    rows.push(row('Faturamento Anual', fat ? 'R$ ' + fat.toLocaleString('pt-BR') : '—', 'Margem Lucro', (f.lucro || '—') + '%'));
+    rows.push(row('Responsável', f.responsavel, 'Cargo', f.cargo));
+    rows.push(row('E-mail', f.email, 'Telefone', f.telefone));
+    rows.push(emp());
+
+    // 2. SCORE E DIAGNÓSTICO
+    rows.push(['2. DIAGNÓSTICO FISCAL', '', '', '', '', '', '']);
+    rows.push(emp());
+    rows.push(['Score Geral:', (S.score || 0) + '/100', '', '', '', '', '']);
+    rows.push(['Status:', S.score >= 80 ? 'EXCELENTE' : S.score >= 50 ? 'REGULAR' : 'CRÍTICO', '', '', '', '', '']);
+    rows.push(emp());
+
+    // 3. TAREFAS
+    rows.push(['3. TAREFAS', '', '', '', '', '', '']);
+    rows.push(emp());
+    rows.push(['Título', 'Responsável', 'Prazo', 'Prioridade', 'Status', '', '']);
+    if (S.tarefas.length === 0) {
+      rows.push(['Nenhuma tarefa cadastrada', '', '', '', '', '', '']);
+    } else {
+      S.tarefas.forEach(t => {
+        rows.push([
+          t.titulo || '',
+          t.responsavel || '',
+          t.prazo ? new Date(t.prazo).toLocaleDateString('pt-BR') : '—',
+          (t.prioridade || '').toUpperCase(),
+          t.status === 'concluida' ? 'Concluída' : t.status === 'andamento' ? 'Em Andamento' : 'Pendente',
+          '', ''
+        ]);
+      });
+    }
+    rows.push(emp());
+
+    // 4. MARCOS
+    rows.push(['4. MARCOS', '', '', '', '', '', '']);
+    rows.push(emp());
+    rows.push(['Nome', 'Data Prevista', 'Responsável', '', '', '', '']);
+    if (S.marcos.length === 0) {
+      rows.push(['Nenhum marco cadastrado', '', '', '', '', '', '']);
+    } else {
+      S.marcos.forEach(m => {
+        rows.push([
+          m.nome || '',
+          m.data ? new Date(m.data).toLocaleDateString('pt-BR') : '—',
+          m.responsavel || '',
+          '', '', '', ''
+        ]);
+      });
+    }
+
+    // Cria workbook e sheet
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    
+    // Ajusta larguras das colunas
+    ws['!cols'] = [
+      {wch: 30}, {wch: 25}, {wch: 15}, {wch: 20}, {wch: 15}, {wch: 10}, {wch: 10}
+    ];
+    
+    XLSX.utils.book_append_sheet(wb, ws, 'Diagnostico');
+
+    const nome = (f.razao || 'Empresa').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30);
+    const dataStr = new Date().toISOString().split('T')[0];
+    
+    // Usa writeFile com type binário para máxima compatibilidade
+    XLSX.writeFile(wb, `A2_Diagnostico_${nome}_${dataStr}.xlsx`, {
+      bookType: 'xlsx',
+      type: 'binary'
+    });
+
+    toast('✅ Relatório Excel gerado com sucesso!', 'ok');
+
+  } catch (e) {
+    console.error('Erro Excel:', e);
+    toast('❌ Erro ao gerar Excel: ' + e.message, 'err');
+  }
+
+  // Reset botões
+  btns.forEach(id => {
+    const b = $(id);
+    if (b) {
+      b.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> ${id==='xlsBtnTop' ? 'Excel' : 'Exportar Excel'}`;
+    }
+  });
+}
+
+// ===================== RESET =====================
+function resetarSistema() {
+  localStorage.clear();
+  S.fd = {};
+  S.tarefas = [];
+  S.marcos = [];
+  S.score = 0;
+  save();
+  fecharModal('modalReset');
+  toast('Sistema resetado!', 'ok');
+  setTimeout(() => location.reload(), 500);
+}
+
+// ===================== BUSCA =====================
+function buscarGlobal() {
+  const q = $('buscaGlobal').value.toLowerCase();
+  // Simples: destaca ou filtra conforme necessário
+}
+
+// ===================== RESTORE =====================
+function restore() {
+  // Preenche form se houver dados
+  const f = S.fd;
+  if (f.razao) $('fRazao').value = f.razao || '';
+  if (f.fantasia) $('fFantasia').value = f.fantasia || '';
+  if (f.cnpj) $('fCnpj').value = f.cnpj || '';
+  if (f.fundacao) $('fFundacao').value = f.fundacao || '';
+  if (f.estado) $('fEstado').value = f.estado || '';
+  if (f.cidade) $('fCidade').value = f.cidade || '';
+  if (f.funcionarios) $('fFunc').value = f.funcionarios || '';
+  if (f.porte) $('fPorte').value = f.porte || '';
+  if (f.cnae) $('fCnae').value = f.cnae || '';
+  if (f.atividade) $('fAtiv').value = f.atividade || '';
+  if (f.faturamento) $('fFat').value = f.faturamento || '';
+  if (f.lucro) $('fLucro').value = f.lucro || '';
+  if (f.responsavel) $('fResp').value = f.responsavel || '';
+  if (f.cargo) $('fCargo').value = f.cargo || '';
+  if (f.email) $('fEmail').value = f.email || '';
+  if (f.telefone) $('fTel').value = f.telefone || '';
+  
+  // Restaura página
+  const pag = S.page || 'dash';
+  const link = document.querySelector(`.sb-link[onclick*="'${pag}'"]`);
+  if (link) nav(pag, link);
+}
+
+function loadData() {
+  // Dados já carregados no objeto S
 }
 
 // ===================== INIT =====================
-async function init() {
-  const d = document.getElementById('tbDate');
-  if (d) d.textContent = new Date().toLocaleDateString('pt-BR', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
-
-  loadDB();
-  updateEmpSelect();
+function init() {
+  loadData();
   restore();
-
-  loadXLSX().catch(() => {});
-
+  upDash();
+  upTarefas();
+  calcDiagnostico();
+  
   setTimeout(() => {
-    const loader = document.getElementById('pageLoader');
+    const loader = $('pageLoader');
     if (loader) loader.classList.add('hidden');
-  }, 400);
+  }, 600);
 }
 
 init();
