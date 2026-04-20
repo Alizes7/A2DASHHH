@@ -5,10 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>A2 Consultores — Sistema Integrado de Gestão</title>
 
-<!-- Excel via CDN confiável -->
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+<!-- Excel -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-<!-- Fonte Inter (padrão) -->
+<!-- Fonte Inter -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
@@ -27,7 +31,7 @@
   --font-head:'Inter',system-ui,-apple-system,sans-serif;
   --font-body:'Inter',system-ui,-apple-system,sans-serif;
   --font-mono:'IBM Plex Mono',monospace;
-  --sidebar:240px;
+  --sidebar:260px;
 }
 body{
   font-family:var(--font-body);
@@ -35,98 +39,263 @@ body{
   color:var(--snow);
   min-height:100vh;
   line-height:1.6;
-  font-size:15px;
+  font-size:14px;
   overflow-x:hidden;
 }
 .root{display:flex;min-height:100vh}
-.sidebar{width:var(--sidebar);background:var(--ink2);border-right:1px solid rgba(255,255,255,.05);display:flex;flex-direction:column;position:fixed;height:100vh;overflow-y:auto;z-index:200}
+.sidebar{
+  width:var(--sidebar);
+  background:var(--ink2);
+  border-right:1px solid rgba(255,255,255,.06);
+  display:flex;
+  flex-direction:column;
+  position:fixed;
+  height:100vh;
+  overflow-y:auto;
+  z-index:200;
+}
 .main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
 
 /* Sidebar */
-.sb-top{padding:20px 18px 14px}
-.sb-logo{display:flex;align-items:center;gap:10px;margin-bottom:18px}
-.sb-mark{width:36px;height:36px;background:var(--a2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:800;font-size:14px;color:var(--ink);letter-spacing:-1px;flex-shrink:0}
-.sb-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--white);line-height:1.1}
-.sb-sub{font-size:9px;font-family:var(--font-mono);color:var(--a2);letter-spacing:1px;text-transform:uppercase;margin-top:1px}
-.sb-search{position:relative;margin-bottom:6px}
-.sb-search input{width:100%;background:var(--ink3);border:1px solid var(--steel);border-radius:var(--r);padding:8px 10px 8px 30px;color:var(--fog2);font-size:12px;font-family:var(--font-body);outline:none;transition:.2s}
+.sb-top{padding:22px 20px 16px}
+.sb-logo{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.sb-mark{
+  width:40px;height:40px;
+  background:var(--a2);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);
+  font-weight:800;font-size:15px;
+  color:var(--ink);
+  letter-spacing:-1px;
+  flex-shrink:0;
+}
+.sb-name{font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--white);line-height:1.15}
+.sb-sub{font-size:10px;font-family:var(--font-mono);color:var(--a2);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.sb-search{position:relative;margin-bottom:8px}
+.sb-search input{
+  width:100%;
+  background:var(--ink3);
+  border:1px solid var(--steel);
+  border-radius:var(--r);
+  padding:9px 10px 9px 32px;
+  color:var(--fog2);
+  font-size:12px;
+  font-family:var(--font-body);
+  outline:none;
+  transition:.2s;
+}
 .sb-search input:focus{border-color:var(--a2);color:var(--white)}
-.sb-search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.5}
-.sb-nav{flex:1;padding:0 10px}
-.sb-group{margin-bottom:16px}
-.sb-label{font-size:10px;font-family:var(--font-mono);color:var(--fog);text-transform:uppercase;letter-spacing:1.2px;padding:0 8px 6px}
-.sb-link{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);color:var(--fog2);font-size:13px;font-weight:500;cursor:pointer;transition:.15s;margin-bottom:2px;text-decoration:none}
+.sb-search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5}
+.sb-nav{flex:1;padding:0 12px}
+.sb-group{margin-bottom:20px}
+.sb-label{
+  font-size:10px;
+  font-family:var(--font-mono);
+  color:var(--fog);
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  padding:0 10px 8px;
+}
+.sb-link{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 12px;
+  border-radius:var(--r);
+  color:var(--fog2);
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+  transition:.15s;
+  margin-bottom:2px;
+  text-decoration:none;
+  border:none;
+  background:none;
+  width:100%;
+  font-family:var(--font-body);
+}
 .sb-link:hover{background:rgba(255,255,255,.04);color:var(--white)}
 .sb-link.on{background:var(--ink3);color:var(--a2);font-weight:600}
 .sb-link svg{width:16px;height:16px;opacity:.7;flex-shrink:0}
 .sb-link.on svg{opacity:1;color:var(--a2)}
-.sb-bottom{padding:14px 18px;border-top:1px solid rgba(255,255,255,.05)}
+.sb-bottom{padding:16px 20px;border-top:1px solid rgba(255,255,255,.06)}
 .sb-user{display:flex;align-items:center;gap:10px}
-.sb-avatar{width:32px;height:32px;border-radius:50%;background:var(--steel);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--white)}
+.sb-avatar{
+  width:34px;height:34px;
+  border-radius:50%;
+  background:var(--steel);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--white);
+}
 .sb-uinfo{flex:1;min-width:0}
 .sb-uname{font-size:12px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb-urole{font-size:10px;color:var(--fog);font-family:var(--font-mono)}
 
 /* Topbar */
-.topbar{height:56px;background:var(--ink2);border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100}
+.topbar{
+  height:60px;
+  background:var(--ink2);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 28px;
+  position:sticky;top:0;z-index:100;
+}
 .top-left{display:flex;align-items:center;gap:16px}
 .top-breadcrumb{font-size:12px;color:var(--fog)}
 .top-breadcrumb span{color:var(--a2);font-weight:600}
 .top-right{display:flex;align-items:center;gap:10px}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;border:none;transition:.15s;white-space:nowrap}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;
+  border-radius:var(--r);
+  font-size:13px;
+  font-weight:600;
+  font-family:var(--font-body);
+  cursor:pointer;
+  border:none;
+  transition:.15s;
+  white-space:nowrap;
+}
 .btn-prim{background:var(--a2);color:var(--ink)}
 .btn-prim:hover{background:var(--a2l)}
 .btn-sec{background:var(--ink3);color:var(--snow);border:1px solid var(--steel)}
 .btn-sec:hover{background:var(--ink4)}
-.btn-sm{padding:5px 10px;font-size:12px}
+.btn-sm{padding:6px 12px;font-size:12px}
 .btn svg{width:14px;height:14px}
-.top-icon{width:36px;height:36px;border-radius:var(--r);background:var(--ink3);border:1px solid var(--steel);display:flex;align-items:center;justify-content:center;color:var(--fog2);cursor:pointer;transition:.15s;position:relative}
+.top-icon{
+  width:36px;height:36px;
+  border-radius:var(--r);
+  background:var(--ink3);
+  border:1px solid var(--steel);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--fog2);
+  cursor:pointer;
+  transition:.15s;
+  position:relative;
+}
 .top-icon:hover{background:var(--ink4);color:var(--white)}
 .top-icon svg{width:16px;height:16px}
-.badge{position:absolute;top:-2px;right:-2px;width:16px;height:16px;background:var(--red);color:#fff;font-size:9px;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono)}
+.badge{
+  position:absolute;top:-3px;right:-3px;
+  width:16px;height:16px;
+  background:var(--red);
+  color:#fff;
+  font-size:9px;font-weight:700;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);
+}
 
 /* Pages */
-.page{display:none;padding:24px;animation:fadeIn .3s ease}
+.page{display:none;padding:28px;animation:fadeIn .3s ease}
 .page.on{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
+/* Section Title */
+.sec-title{font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--white);margin-bottom:4px}
+.sec-sub{font-size:13px;color:var(--fog);margin-bottom:20px}
+
 /* Cards */
-.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
 .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:20px}
-.card{background:var(--ink2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r2);padding:18px}
-.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.card-title{font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:.5px}
-.card-title-sm{font-size:11px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.card{
+  background:var(--ink2);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:var(--r2);
+  padding:20px;
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:.5px}
+.card-title-sm{font-size:12px}
 .card-sub{font-size:12px;color:var(--fog);margin-top:2px}
-.card-val{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--white);line-height:1}
-.card-val-sm{font-size:22px}
-.card-delta{font-size:11px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:4px}
+.card-val{font-family:var(--font-head);font-size:32px;font-weight:800;color:var(--white);line-height:1}
+.card-val-sm{font-size:24px}
+.card-delta{font-size:12px;font-weight:600;margin-top:6px;display:flex;align-items:center;gap:4px}
 .card-delta.up{color:var(--a2)}
 .card-delta.down{color:var(--red)}
-.card-bar{height:4px;background:var(--ink3);border-radius:2px;margin-top:10px;overflow:hidden}
+.card-bar{height:4px;background:var(--ink3);border-radius:2px;margin-top:12px;overflow:hidden}
 .card-bar>div{height:100%;border-radius:2px;transition:width .6s ease}
-.card-icon{width:36px;height:36px;border-radius:var(--r);display:flex;align-items:center;justify-content:center}
-.card-icon svg{width:18px;height:18px}
+.card-icon{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center}
+.card-icon svg{width:20px;height:20px}
 
-/* KPI */
-.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
-.kpi{background:var(--ink2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r2);padding:14px 16px;display:flex;align-items:center;gap:12px}
-.kpi-icon{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.kpi-icon svg{width:20px;height:20px}
-.kpi-info{flex:1}
-.kpi-label{font-size:11px;color:var(--fog);font-weight:500;margin-bottom:2px}
-.kpi-val{font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--white)}
-.kpi-delta{font-size:11px;font-weight:600}
+/* Progress */
+.progress-ring{width:140px;height:140px;position:relative;margin:0 auto}
+.progress-ring svg{transform:rotate(-90deg)}
+.progress-ring circle{fill:none;stroke-width:8}
+.progress-ring .bg{stroke:var(--ink3)}
+.progress-ring .fill{stroke:var(--a2);stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.progress-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.progress-num{font-family:var(--font-head);font-size:32px;font-weight:800;color:var(--white)}
+.progress-label{font-size:11px;color:var(--fog);text-transform:uppercase;letter-spacing:1px}
+
+/* Checklist */
+.checklist{display:flex;flex-direction:column;gap:6px}
+.check-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 14px;
+  background:var(--ink3);
+  border-radius:var(--r);
+  cursor:pointer;
+  transition:.15s;
+  border:1px solid transparent;
+}
+.check-item:hover{border-color:rgba(255,255,255,.08)}
+.check-item.done{opacity:.55}
+.check-item.done .check-text{text-decoration:line-through;color:var(--fog)}
+.check-box{
+  width:18px;height:18px;
+  border:2px solid var(--steel);
+  border-radius:5px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:.15s;
+}
+.check-item.done .check-box{background:var(--a2);border-color:var(--a2)}
+.check-item.done .check-box svg{display:block}
+.check-box svg{display:none;width:12px;height:12px;color:var(--ink)}
+.check-text{font-size:13px;color:var(--snow);font-weight:500}
+.check-meta{font-size:11px;color:var(--fog);margin-left:auto;white-space:nowrap}
 
 /* Tables */
-.table-wrap{background:var(--ink2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r2);overflow:hidden}
+.table-wrap{
+  background:var(--ink2);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:var(--r2);
+  overflow:hidden;
+}
 .table-wrap table{width:100%;border-collapse:collapse;font-size:13px}
-.table-wrap th{background:var(--ink3);color:var(--fog);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:10px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05)}
-.table-wrap td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.03);color:var(--snow);vertical-align:middle}
+.table-wrap th{
+  background:var(--ink3);
+  color:var(--fog);
+  font-weight:600;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  padding:12px 16px;
+  text-align:left;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.table-wrap td{
+  padding:12px 16px;
+  border-bottom:1px solid rgba(255,255,255,.04);
+  color:var(--snow);
+  vertical-align:middle;
+}
 .table-wrap tr:hover td{background:rgba(255,255,255,.02)}
 .table-wrap tr:last-child td{border-bottom:none}
-.tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.tag{
+  display:inline-flex;align-items:center;
+  padding:3px 10px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
 .tag-green{background:rgba(0,201,167,.12);color:var(--a2)}
 .tag-amber{background:rgba(245,158,11,.12);color:var(--amber)}
 .tag-red{background:rgba(239,68,68,.12);color:var(--red)}
@@ -134,59 +303,184 @@ body{
 .tag-purple{background:rgba(139,92,246,.12);color:var(--purple)}
 .tag-gray{background:rgba(255,255,255,.06);color:var(--fog)}
 
-/* Progress */
-.progress-ring{width:120px;height:120px;position:relative}
-.progress-ring svg{transform:rotate(-90deg)}
-.progress-ring circle{fill:none;stroke-width:8}
-.progress-ring .bg{stroke:var(--ink3)}
-.progress-ring .fill{stroke:var(--a2);stroke-linecap:round;transition:stroke-dashoffset .8s ease}
-.progress-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
-.progress-num{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--white)}
-.progress-label{font-size:10px;color:var(--fog);text-transform:uppercase;letter-spacing:1px}
-
-/* Checklist */
-.checklist{display:flex;flex-direction:column;gap:8px}
-.check-item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--ink3);border-radius:var(--r);cursor:pointer;transition:.15s;border:1px solid transparent}
-.check-item:hover{border-color:rgba(255,255,255,.08)}
-.check-item.done{opacity:.5}
-.check-item.done .check-text{text-decoration:line-through;color:var(--fog)}
-.check-box{width:18px;height:18px;border:2px solid var(--steel);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s}
-.check-item.done .check-box{background:var(--a2);border-color:var(--a2)}
-.check-item.done .check-box svg{display:block}
-.check-box svg{display:none;width:12px;height:12px;color:var(--ink)}
-.check-text{font-size:13px;color:var(--snow);font-weight:500}
-.check-meta{font-size:11px;color:var(--fog);margin-left:auto;white-space:nowrap}
-
 /* Forms */
-.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .form-group{display:flex;flex-direction:column;gap:5px}
 .form-label{font-size:12px;font-weight:600;color:var(--fog2)}
-.form-input,.form-select{background:var(--ink3);border:1px solid var(--steel);border-radius:var(--r);padding:9px 12px;color:var(--white);font-size:13px;font-family:var(--font-body);outline:none;transition:.2s}
-.form-input:focus,.form-select:focus{border-color:var(--a2)}
+.form-input,.form-select,.form-textarea{
+  background:var(--ink3);
+  border:1px solid var(--steel);
+  border-radius:var(--r);
+  padding:10px 14px;
+  color:var(--white);
+  font-size:13px;
+  font-family:var(--font-body);
+  outline:none;
+  transition:.2s;
+  width:100%;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--a2)}
 .form-input::placeholder{color:var(--fog)}
-textarea.form-input{resize:vertical;min-height:80px}
+.form-textarea{resize:vertical;min-height:80px}
+
+/* Regime selector */
+.regime-opt{
+  padding:14px;
+  border:2px solid var(--steel);
+  border-radius:var(--r2);
+  cursor:pointer;
+  transition:.2s;
+  text-align:center;
+}
+.regime-opt:hover{border-color:var(--fog)}
+.regime-opt.on{border-color:var(--a2);background:rgba(0,201,167,.06)}
+.regime-dot{width:14px;height:14px;border-radius:50%;margin:0 auto 8px}
+.regime-name{font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px}
+.regime-desc{font-size:11px;color:var(--fog)}
+
+/* Timeline */
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--ink3)}
+.tl-item{position:relative;padding-bottom:18px}
+.tl-dot{
+  position:absolute;left:-28px;top:2px;
+  width:18px;height:18px;
+  border-radius:50%;
+  background:var(--ink3);
+  border:3px solid var(--ink2);
+  display:flex;align-items:center;justify-content:center;
+}
+.tl-dot.done{background:var(--a2);border-color:var(--a2d)}
+.tl-dot svg{width:8px;height:8px;color:var(--ink);display:none}
+.tl-dot.done svg{display:block}
+.tl-date{font-size:10px;font-family:var(--font-mono);color:var(--fog);margin-bottom:3px}
+.tl-title{font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px}
+.tl-desc{font-size:12px;color:var(--fog)}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px}
+.tab{
+  padding:7px 14px;
+  border-radius:var(--r);
+  font-size:12px;
+  font-weight:600;
+  color:var(--fog);
+  cursor:pointer;
+  transition:.15s;
+  border:none;
+  background:none;
+  font-family:var(--font-body);
+}
+.tab:hover{color:var(--snow)}
+.tab.on{background:var(--ink3);color:var(--a2)}
+
+/* Kanban */
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.kanban-col{background:var(--ink3);border-radius:var(--r2);padding:14px;min-height:200px}
+.kanban-head{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--fog);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.kanban-count{font-size:11px;background:var(--ink4);padding:2px 8px;border-radius:10px}
+.kanban-card{
+  background:var(--ink2);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:var(--r);
+  padding:12px;
+  margin-bottom:8px;
+  cursor:grab;
+  transition:.15s;
+}
+.kanban-card:hover{border-color:rgba(255,255,255,.12)}
+.kanban-card-title{font-size:12px;font-weight:600;color:var(--white);margin-bottom:4px}
+.kanban-card-meta{font-size:11px;color:var(--fog)}
+
+/* Alert */
+.alert{
+  padding:12px 16px;
+  border-radius:var(--r);
+  font-size:13px;
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:12px;
+}
+.alert-warn{background:rgba(245,158,11,.08);border-left:3px solid var(--amber);color:var(--snow)}
+.alert-err{background:rgba(239,68,68,.08);border-left:3px solid var(--red);color:var(--snow)}
+.alert-ok{background:rgba(0,201,167,.08);border-left:3px solid var(--a2);color:var(--snow)}
 
 /* Modal */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:500;padding:20px}
+.modal-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.7);
+  backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;
+  z-index:500;padding:20px;
+}
 .modal-overlay.on{display:flex}
-.modal{background:var(--ink2);border:1px solid rgba(255,255,255,.08);border-radius:var(--r3);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 25px 50px rgba(0,0,0,.5)}
-.modal-head{padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:space-between}
+.modal{
+  background:var(--ink2);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--r3);
+  width:100%;max-width:560px;
+  max-height:90vh;overflow-y:auto;
+  box-shadow:0 25px 50px rgba(0,0,0,.5);
+}
+.modal-head{
+  padding:20px 24px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;justify-content:space-between;
+}
 .modal-title{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--white)}
-.modal-close{width:28px;height:28px;border-radius:var(--r);background:var(--ink3);border:none;color:var(--fog);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.modal-close{
+  width:28px;height:28px;
+  border-radius:var(--r);
+  background:var(--ink3);border:none;
+  color:var(--fog);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:.15s;
+}
 .modal-close:hover{background:var(--red);color:#fff}
-.modal-body{padding:20px}
-.modal-foot{padding:14px 20px;border-top:1px solid rgba(255,255,255,.05);display:flex;justify-content:flex-end;gap:8px}
+.modal-body{padding:24px}
+.modal-foot{
+  padding:16px 24px;
+  border-top:1px solid rgba(255,255,255,.06);
+  display:flex;justify-content:flex-end;gap:8px;
+}
 
 /* Loader */
-.page-loader{position:fixed;inset:0;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .4s}
+.page-loader{
+  position:fixed;inset:0;
+  background:var(--ink);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  z-index:999;transition:opacity .4s;
+}
 .page-loader.hidden{opacity:0;pointer-events:none}
-.loader-mark{width:56px;height:56px;background:var(--a2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:800;font-size:20px;color:var(--ink);margin-bottom:16px;animation:pulse 1.5s ease infinite}
+.loader-mark{
+  width:60px;height:60px;
+  background:var(--a2);
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);
+  font-weight:800;font-size:22px;
+  color:var(--ink);
+  margin-bottom:16px;
+  animation:pulse 1.5s ease infinite;
+}
 .loader-txt{font-size:14px;color:var(--fog);font-weight:500}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 
 /* Toast */
-.toast-area{position:fixed;bottom:20px;right:20px;z-index:600;display:flex;flex-direction:column;gap:8px}
-.toast{background:var(--ink2);border:1px solid rgba(255,255,255,.08);border-radius:var(--r2);padding:12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:slideIn .3s ease;min-width:280px;max-width:380px}
+.toast-area{
+  position:fixed;bottom:20px;right:20px;
+  z-index:600;display:flex;flex-direction:column;gap:8px;
+}
+.toast{
+  background:var(--ink2);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--r2);
+  padding:14px 18px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+  animation:slideIn .3s ease;
+  min-width:300px;max-width:400px;
+}
 .toast.ok{border-left:3px solid var(--a2)}
 .toast.err{border-left:3px solid var(--red)}
 .toast-icon{width:20px;height:20px;flex-shrink:0}
@@ -195,41 +489,43 @@ textarea.form-input{resize:vertical;min-height:80px}
 .toast-out{animation:slideOut .3s ease forwards}
 @keyframes slideOut{to{transform:translateX(100%);opacity:0}}
 
-/* Charts placeholder */
-.chart-h{height:200px;background:var(--ink3);border-radius:var(--r);display:flex;align-items:center;justify-content:center;color:var(--fog);font-size:12px;font-family:var(--font-mono)}
+/* Empresa selector */
+.emp-selector{
+  background:var(--ink3);
+  border:1px solid var(--steel);
+  border-radius:var(--r);
+  padding:10px 14px;
+  color:var(--white);
+  font-size:13px;
+  font-family:var(--font-body);
+  width:100%;
+  margin-bottom:16px;
+  cursor:pointer;
+}
+.emp-selector option{background:var(--ink3);color:var(--white)}
 
-/* Timeline */
-.timeline{position:relative;padding-left:24px}
-.timeline::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--ink3)}
-.tl-item{position:relative;padding-bottom:16px}
-.tl-dot{position:absolute;left:-24px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--ink3);border:3px solid var(--ink2);display:flex;align-items:center;justify-content:center}
-.tl-dot.done{background:var(--a2);border-color:var(--a2d)}
-.tl-dot svg{width:8px;height:8px;color:var(--ink);display:none}
-.tl-dot.done svg{display:block}
-.tl-date{font-size:10px;font-family:var(--font-mono);color:var(--fog);margin-bottom:2px}
-.tl-title{font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px}
-.tl-desc{font-size:12px;color:var(--fog)}
-
-/* Tabs */
-.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid rgba(255,255,255,.05);padding-bottom:8px}
-.tab{padding:6px 12px;border-radius:var(--r);font-size:12px;font-weight:600;color:var(--fog);cursor:pointer;transition:.15s;border:none;background:none;font-family:var(--font-body)}
-.tab:hover{color:var(--snow)}
-.tab.on{background:var(--ink3);color:var(--a2)}
+/* Section divider */
+.sec-divider{
+  height:1px;
+  background:rgba(255,255,255,.06);
+  margin:24px 0;
+}
 
 /* Responsive */
-@media(max-width:960px){
+@media(max-width:1024px){
   :root{--sidebar:0px}
   .sidebar{display:none}
   .main{margin-left:0}
   .grid-4{grid-template-columns:repeat(2,1fr)}
   .grid-3{grid-template-columns:1fr}
   .grid-2{grid-template-columns:1fr}
+  .kanban{grid-template-columns:1fr}
   .form-grid{grid-template-columns:1fr}
 }
 @media(max-width:640px){
   .grid-4{grid-template-columns:1fr}
-  .topbar{padding:0 12px}
-  .page{padding:12px}
+  .topbar{padding:0 16px}
+  .page{padding:16px}
 }
 </style>
 </head>
@@ -238,107 +534,146 @@ textarea.form-input{resize:vertical;min-height:80px}
 <!-- LOADER -->
 <div class="page-loader" id="pageLoader">
   <div class="loader-mark">A2</div>
-  <div class="loader-txt">Carregando dados...</div>
+  <div class="loader-txt">Sincronizando com a nuvem...</div>
 </div>
 
 <!-- TOAST -->
 <div class="toast-area" id="toastArea"></div>
 
-<!-- MODAIS -->
+<!-- MODAL NOVA EMPRESA -->
+<div class="modal-overlay" id="modalEmpresa">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🏢 Nova Empresa</div>
+      <button class="modal-close" onclick="fecharModal('modalEmpresa')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Razão Social *</label>
+          <input type="text" class="form-input" id="eRazao" placeholder="Nome completo da empresa">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nome Fantasia</label>
+          <input type="text" class="form-input" id="eFantasia" placeholder="Nome comercial">
+        </div>
+        <div class="form-group">
+          <label class="form-label">CNPJ</label>
+          <input type="text" class="form-input" id="eCnpj" placeholder="00.000.000/0000-00" maxlength="18" oninput="mascaraCNPJ(this)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fundação</label>
+          <input type="date" class="form-input" id="eFundacao">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <select class="form-select" id="eEstado">
+            <option value="">Selecione...</option>
+            <option>SP</option><option>RJ</option><option>MG</option><option>RS</option>
+            <option>PR</option><option>SC</option><option>BA</option><option>DF</option>
+            <option>GO</option><option>PE</option><option>CE</option><option>PA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cidade</label>
+          <input type="text" class="form-input" id="eCidade" placeholder="Cidade">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Funcionários</label>
+          <input type="number" class="form-input" id="eFunc" placeholder="Quantidade">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Porte</label>
+          <select class="form-select" id="ePorte">
+            <option value="">Selecione...</option>
+            <option>MEI</option><option>ME</option><option>EPP</option><option>Médio</option><option>Grande</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">CNAE Principal</label>
+          <input type="text" class="form-input" id="eCnae" placeholder="Código CNAE">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Atividade Principal</label>
+          <input type="text" class="form-input" id="eAtiv" placeholder="Descrição da atividade">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Faturamento Anual (R$)</label>
+          <input type="number" class="form-input" id="eFat" placeholder="0,00">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lucro Estimado (%)</label>
+          <input type="number" class="form-input" id="eLucro" placeholder="0">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Responsável Legal</label>
+          <input type="text" class="form-input" id="eResp" placeholder="Nome completo">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cargo</label>
+          <input type="text" class="form-input" id="eCargo" placeholder="Ex: Diretor">
+        </div>
+        <div class="form-group">
+          <label class="form-label">E-mail</label>
+          <input type="email" class="form-input" id="eEmail" placeholder="email@empresa.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Telefone</label>
+          <input type="tel" class="form-input" id="eTel" placeholder="(00) 00000-0000">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-sec" onclick="fecharModal('modalEmpresa')">Cancelar</button>
+      <button class="btn btn-prim" onclick="salvarEmpresa()">💾 Salvar Empresa</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOVA TAREFA -->
 <div class="modal-overlay" id="modalTarefa">
   <div class="modal">
     <div class="modal-head">
-      <div class="modal-title">Nova Tarefa</div>
+      <div class="modal-title">✏️ Nova Tarefa</div>
       <button class="modal-close" onclick="fecharModal('modalTarefa')">✕</button>
     </div>
     <div class="modal-body">
       <div class="form-grid">
         <div class="form-group" style="grid-column:1/-1">
-          <label class="form-label">Título</label>
-          <input type="text" class="form-input" id="tfTitulo" placeholder="Descrição da tarefa">
+          <label class="form-label">Título *</label>
+          <input type="text" class="form-input" id="tTitulo" placeholder="Descrição da tarefa">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Departamento</label>
+          <select class="form-select" id="tDepto">
+            <option>Fiscal</option>
+            <option>Contábil</option>
+            <option>Trabalhista</option>
+            <option>Societário</option>
+            <option>Compliance</option>
+          </select>
         </div>
         <div class="form-group">
           <label class="form-label">Responsável</label>
-          <select class="form-select" id="tfResp">
-            <option>João Silva</option>
-            <option>Maria Santos</option>
-            <option>Pedro Costa</option>
-          </select>
+          <input type="text" class="form-input" id="tResp" placeholder="Nome do responsável">
         </div>
         <div class="form-group">
           <label class="form-label">Prazo</label>
-          <input type="date" class="form-input" id="tfPrazo">
+          <input type="date" class="form-input" id="tPrazo">
         </div>
         <div class="form-group">
           <label class="form-label">Prioridade</label>
-          <select class="form-select" id="tfPrior">
+          <select class="form-select" id="tPrior">
             <option value="normal">Normal</option>
             <option value="alta">Alta</option>
             <option value="urgente">Urgente</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Status</label>
-          <select class="form-select" id="tfStatus">
-            <option value="pendente">Pendente</option>
-            <option value="andamento">Em Andamento</option>
-            <option value="concluida">Concluída</option>
           </select>
         </div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-sec" onclick="fecharModal('modalTarefa')">Cancelar</button>
-      <button class="btn btn-prim" onclick="salvarTarefa()">Salvar Tarefa</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="modalMarco">
-  <div class="modal">
-    <div class="modal-head">
-      <div class="modal-title">Novo Marco</div>
-      <button class="modal-close" onclick="fecharModal('modalMarco')">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-grid">
-        <div class="form-group" style="grid-column:1/-1">
-          <label class="form-label">Nome do Marco</label>
-          <input type="text" class="form-input" id="mcNome" placeholder="Ex: Entrega do PPR">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Data Prevista</label>
-          <input type="date" class="form-input" id="mcData">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Responsável</label>
-          <select class="form-select" id="mcResp">
-            <option>João Silva</option>
-            <option>Maria Santos</option>
-            <option>Pedro Costa</option>
-          </select>
-        </div>
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-sec" onclick="fecharModal('modalMarco')">Cancelar</button>
-      <button class="btn btn-prim" onclick="salvarMarco()">Salvar Marco</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="modalReset">
-  <div class="modal" style="max-width:400px">
-    <div class="modal-head">
-      <div class="modal-title">⚠️ Resetar Sistema</div>
-      <button class="modal-close" onclick="fecharModal('modalReset')">✕</button>
-    </div>
-    <div class="modal-body">
-      <p style="font-size:13px;color:var(--fog);line-height:1.6">Tem certeza que deseja resetar todos os dados? Esta ação não pode ser desfeita.</p>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-sec" onclick="fecharModal('modalReset')">Cancelar</button>
-      <button class="btn btn-prim" style="background:var(--red)" onclick="resetarSistema()">Sim, Resetar</button>
+      <button class="btn btn-prim" onclick="salvarTarefa()">💾 Salvar Tarefa</button>
     </div>
   </div>
 </div>
@@ -357,62 +692,70 @@ textarea.form-input{resize:vertical;min-height:80px}
       </div>
       <div class="sb-search">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="text" placeholder="Buscar..." id="buscaGlobal" onkeyup="buscarGlobal()">
+        <input type="text" placeholder="Buscar empresa..." id="buscaGlobal" onkeyup="buscarEmpresas()">
       </div>
     </div>
     
     <nav class="sb-nav">
       <div class="sb-group">
         <div class="sb-label">Principal</div>
-        <a class="sb-link on" onclick="nav('dash',this)">
+        <button class="sb-link on" onclick="nav('dash',this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
           Dashboard
-        </a>
-        <a class="sb-link" onclick="nav('clientes',this)">
+        </button>
+        <button class="sb-link" onclick="nav('empresas',this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          Clientes
-        </a>
-        <a class="sb-link" onclick="nav('tarefas',this)">
+          Empresas
+        </button>
+        <button class="sb-link" onclick="nav('tarefas',this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           Tarefas
-        </a>
-        <a class="sb-link" onclick="nav('fiscal',this)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </button>
+      </div>
+      
+      <div class="sb-group">
+        <div class="sb-label">Departamentos</div>
+        <button class="sb-link" onclick="nav('fiscal',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           Fiscal
-        </a>
+        </button>
+        <button class="sb-link" onclick="nav('contabil',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Contábil
+        </button>
+        <button class="sb-link" onclick="nav('trabalhista',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Trabalhista
+        </button>
+        <button class="sb-link" onclick="nav('societario',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Societário
+        </button>
+        <button class="sb-link" onclick="nav('compliance',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Compliance
+        </button>
       </div>
       
       <div class="sb-group">
         <div class="sb-label">Relatórios</div>
-        <a class="sb-link" onclick="nav('diagnostico',this)">
+        <button class="sb-link" onclick="nav('diagnostico',this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
           Diagnóstico
-        </a>
-        <a class="sb-link" onclick="nav('analise',this)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          Análise
-        </a>
-      </div>
-      
-      <div class="sb-group">
-        <div class="sb-label">Sistema</div>
-        <a class="sb-link" onclick="abrirModal('modalReset')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-          Resetar
-        </a>
-        <a class="sb-link" onclick="exportarExcel()" id="xlsBtnSidebar">
+        </button>
+        <button class="sb-link" onclick="exportarExcel()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Exportar Excel
-        </a>
+        </button>
       </div>
     </nav>
     
     <div class="sb-bottom">
       <div class="sb-user">
-        <div class="sb-avatar">JS</div>
+        <div class="sb-avatar">A2</div>
         <div class="sb-uinfo">
-          <div class="sb-uname">João Silva</div>
-          <div class="sb-urole">Consultor Tributário</div>
+          <div class="sb-uname">A2 Consultores</div>
+          <div class="sb-urole">Sistema em Nuvem</div>
         </div>
       </div>
     </div>
@@ -427,209 +770,111 @@ textarea.form-input{resize:vertical;min-height:80px}
         <div class="top-breadcrumb">A2 Consultores / <span id="pageTitle">Dashboard</span></div>
       </div>
       <div class="top-right">
-        <button class="btn btn-sec btn-sm" id="xlsBtnTop" onclick="exportarExcel()">
+        <select class="emp-selector" id="selEmpresa" onchange="carregarEmpresa(this.value)" style="width:220px">
+          <option value="">📋 Selecione uma empresa...</option>
+        </select>
+        <button class="btn btn-prim btn-sm" onclick="abrirModal('modalEmpresa')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nova Empresa
+        </button>
+        <button class="btn btn-sec btn-sm" onclick="exportarExcel()">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Excel
         </button>
-        <button class="btn btn-prim btn-sm" onclick="abrirModal('modalTarefa')">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Nova Tarefa
-        </button>
         <div class="top-icon" style="position:relative">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span class="badge">3</span>
-        </div>
-        <div class="top-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="badge" id="notifBadge">0</span>
         </div>
       </div>
     </header>
 
-    <!-- PÁGINAS -->
-    
-    <!-- DASHBOARD -->
+    <!-- ==================== DASHBOARD ==================== -->
     <div class="page on" id="dash">
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-icon" style="background:rgba(0,201,167,.12)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#00C9A7" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <div class="kpi-info">
-            <div class="kpi-label">Faturamento Total</div>
-            <div class="kpi-val" id="kpiFat">R$ 0</div>
-            <div class="kpi-delta up">+12% vs mês anterior</div>
-          </div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-icon" style="background:rgba(59,130,246,.12)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
-          </div>
-          <div class="kpi-info">
-            <div class="kpi-label">Clientes Ativos</div>
-            <div class="kpi-val" id="kpiCli">0</div>
-            <div class="kpi-delta up">+3 novos</div>
-          </div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-icon" style="background:rgba(245,158,11,.12)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </div>
-          <div class="kpi-info">
-            <div class="kpi-label">Tarefas Pendentes</div>
-            <div class="kpi-val" id="kpiTar">0</div>
-            <div class="kpi-delta down">5 urgentes</div>
-          </div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-icon" style="background:rgba(139,92,246,.12)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          </div>
-          <div class="kpi-info">
-            <div class="kpi-label">Score Fiscal</div>
-            <div class="kpi-val" id="kpiScore">0/100</div>
-            <div class="kpi-delta up">Bom</div>
-          </div>
-        </div>
+      <div class="sec-title">Dashboard Principal</div>
+      <div class="sec-sub" id="dashData">Visão consolidada de todos os departamentos</div>
+      
+      <div class="alert alert-warn" id="alertRegime" style="display:none">
+        <span>⚠️</span> Regime tributário não selecionado para esta empresa
       </div>
 
-      <div class="grid-3">
-        <div class="card" style="grid-column:1/3">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Evolução de Faturamento</div>
-              <div class="card-sub">Últimos 6 meses</div>
-            </div>
-          </div>
-          <div class="chart-h" id="chartFat">[Gráfico de Faturamento]</div>
-        </div>
+      <div class="grid-3" style="margin-top:16px">
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Score Fiscal</div>
+            <div>
+              <div class="card-title">📊 Progresso por Departamento</div>
+              <div class="card-sub">Média geral de conformidade</div>
+            </div>
           </div>
           <div style="display:flex;justify-content:center;padding:10px 0">
             <div class="progress-ring">
-              <svg width="120" height="120" viewBox="0 0 120 120">
-                <circle class="bg" cx="60" cy="60" r="52"/>
-                <circle class="fill" id="scoreRing" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle class="bg" cx="70" cy="70" r="62"/>
+                <circle class="fill" id="dashRing" cx="70" cy="70" r="62" stroke-dasharray="389.56" stroke-dashoffset="389.56"/>
               </svg>
               <div class="progress-text">
-                <div class="progress-num" id="scoreNum">0</div>
+                <div class="progress-num" id="dashScore">0</div>
                 <div class="progress-label">de 100</div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-
-      <div class="grid-2">
+        
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Tarefas Recentes</div>
-            <button class="btn btn-sec btn-sm" onclick="nav('tarefas',null)">Ver Todas</button>
+            <div class="card-title">⚠️ Alertas Críticos</div>
           </div>
-          <div id="dashTarefas">
-            <div style="text-align:center;padding:20px;color:var(--fog);font-size:13px">Nenhuma tarefa cadastrada</div>
+          <div id="dashAlertas" style="display:flex;flex-direction:column;gap:8px">
+            <div style="padding:10px 12px;background:rgba(245,158,11,.08);border-radius:var(--r);font-size:12px;color:var(--snow)">
+              Selecione uma empresa para ver alertas
+            </div>
           </div>
         </div>
+        
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Próximos Marcos</div>
-            <button class="btn btn-sec btn-sm" onclick="abrirModal('modalMarco')">+ Marco</button>
+            <div class="card-title">💡 Atividade Recente</div>
           </div>
-          <div class="timeline" id="dashMarcos">
-            <div style="text-align:center;padding:20px;color:var(--fog);font-size:13px">Nenhum marco cadastrado</div>
+          <div id="dashAtividade" style="font-size:12px;color:var(--fog);line-height:1.8">
+            Sistema iniciado — bem-vindo ao A2 Consultores!<br>
+            <span style="color:var(--a2)">Agora</span>
           </div>
+        </div>
+      </div>
+
+      <div class="sec-title" style="margin-top:28px">Cronograma de Transição Contábil</div>
+      <div class="sec-sub">Gestão integrada de prazos e marcos para todos os departamentos</div>
+      <div class="timeline" id="dashTimeline">
+        <div class="tl-item">
+          <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="tl-date">Selecione uma empresa</div>
+          <div class="tl-title">Nenhum marco cadastrado</div>
+          <div class="tl-desc">Cadastre marcos no departamento Fiscal</div>
+        </div>
+      </div>
+
+      <div class="sec-title" style="margin-top:28px">Kanban de Tarefas</div>
+      <div class="sec-sub">Gestão de atividades por departamento e status</div>
+      <div class="kanban" id="dashKanban">
+        <div class="kanban-col">
+          <div class="kanban-head">A Fazer <span class="kanban-count" id="kanbanAfa">0</span></div>
+          <div id="kanbanAfaList"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-head">Em Andamento <span class="kanban-count" id="kanbanAnd">0</span></div>
+          <div id="kanbanAndList"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-head">Concluído <span class="kanban-count" id="kanbanConc">0</span></div>
+          <div id="kanbanConcList"></div>
         </div>
       </div>
     </div>
 
-    <!-- CLIENTES -->
-    <div class="page" id="clientes">
-      <div class="card" style="margin-bottom:16px">
-        <div class="form-grid">
-          <div class="form-group" style="grid-column:1/-1">
-            <label class="form-label">Razão Social *</label>
-            <input type="text" class="form-input" id="fRazao" placeholder="Nome completo da empresa">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Nome Fantasia</label>
-            <input type="text" class="form-input" id="fFantasia" placeholder="Nome comercial">
-          </div>
-          <div class="form-group">
-            <label class="form-label">CNPJ</label>
-            <input type="text" class="form-input" id="fCnpj" placeholder="00.000.000/0000-00" maxlength="18" oninput="mascaraCNPJ(this)">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Fundação</label>
-            <input type="date" class="form-input" id="fFundacao">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Estado</label>
-            <select class="form-select" id="fEstado">
-              <option value="">Selecione...</option>
-              <option>SP</option><option>RJ</option><option>MG</option><option>RS</option>
-              <option>PR</option><option>SC</option><option>BA</option><option>DF</option>
-              <option>GO</option><option>PE</option><option>CE</option><option>PA</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Cidade</label>
-            <input type="text" class="form-input" id="fCidade" placeholder="Cidade">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Funcionários</label>
-            <input type="number" class="form-input" id="fFunc" placeholder="Quantidade">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Porte</label>
-            <select class="form-select" id="fPorte">
-              <option value="">Selecione...</option>
-              <option>MEI</option>
-              <option>ME</option>
-              <option>EPP</option>
-              <option>Médio</option>
-              <option>Grande</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">CNAE</label>
-            <input type="text" class="form-input" id="fCnae" placeholder="Código CNAE">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Atividade Principal</label>
-            <input type="text" class="form-input" id="fAtiv" placeholder="Descrição da atividade">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Faturamento Anual (R$)</label>
-            <input type="number" class="form-input" id="fFat" placeholder="0,00" oninput="calcLucro()">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Margem de Lucro (%)</label>
-            <input type="number" class="form-input" id="fLucro" placeholder="0" readonly>
-          </div>
-          <div class="form-group" style="grid-column:1/-1">
-            <label class="form-label">Responsável Legal</label>
-            <input type="text" class="form-input" id="fResp" placeholder="Nome completo">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Cargo</label>
-            <input type="text" class="form-input" id="fCargo" placeholder="Ex: Diretor">
-          </div>
-          <div class="form-group">
-            <label class="form-label">E-mail</label>
-            <input type="email" class="form-input" id="fEmail" placeholder="email@empresa.com">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Telefone</label>
-            <input type="tel" class="form-input" id="fTel" placeholder="(00) 00000-0000">
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
-          <button class="btn btn-sec" onclick="limparForm()">Limpar</button>
-          <button class="btn btn-prim" onclick="salvarCliente()">Salvar Cliente</button>
-        </div>
-      </div>
-
+    <!-- ==================== EMPRESAS ==================== -->
+    <div class="page" id="empresas">
+      <div class="sec-title">Empresas Cadastradas</div>
+      <div class="sec-sub">Todas as empresas disponíveis no sistema</div>
+      
       <div class="table-wrap">
         <table>
           <thead>
@@ -637,103 +882,115 @@ textarea.form-input{resize:vertical;min-height:80px}
               <th>Empresa</th>
               <th>CNPJ</th>
               <th>Estado</th>
+              <th>Porte</th>
               <th>Faturamento</th>
               <th>Score</th>
-              <th>Status</th>
+              <th>Ações</th>
             </tr>
           </thead>
-          <tbody id="tbClientes">
-            <tr><td colspan="6" style="text-align:center;color:var(--fog)">Nenhum cliente cadastrado</td></tr>
+          <tbody id="tbEmpresas">
+            <tr><td colspan="7" style="text-align:center;color:var(--fog);padding:40px">Carregando empresas...</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- TAREFAS -->
+    <!-- ==================== TAREFAS ==================== -->
     <div class="page" id="tarefas">
-      <div class="card" style="margin-bottom:16px">
-        <div class="tabs">
-          <button class="tab on" onclick="filtrarTarefas('todas',this)">Todas</button>
-          <button class="tab" onclick="filtrarTarefas('pendente',this)">Pendentes</button>
-          <button class="tab" onclick="filtrarTarefas('andamento',this)">Em Andamento</button>
-          <button class="tab" onclick="filtrarTarefas('concluida',this)">Concluídas</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Tarefa</th>
-                <th>Responsável</th>
-                <th>Prazo</th>
-                <th>Prioridade</th>
-                <th>Status</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="tbTarefas">
-              <tr><td colspan="6" style="text-align:center;color:var(--fog)">Nenhuma tarefa cadastrada</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <div class="sec-title">Tarefas</div>
+      <div class="sec-sub">Gerenciamento de atividades por empresa</div>
+      
+      <div class="tabs">
+        <button class="tab on" onclick="filtrarTarefas('todas',this)">Todas</button>
+        <button class="tab" onclick="filtrarTarefas('a-fazer',this)">A Fazer</button>
+        <button class="tab" onclick="filtrarTarefas('andamento',this)">Em Andamento</button>
+        <button class="tab" onclick="filtrarTarefas('concluida',this)">Concluídas</button>
+      </div>
+      
+      <button class="btn btn-prim btn-sm" style="margin-bottom:16px" onclick="abrirModal('modalTarefa')">+ Nova Tarefa</button>
+      
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tarefa</th>
+              <th>Empresa</th>
+              <th>Depto</th>
+              <th>Responsável</th>
+              <th>Prazo</th>
+              <th>Prioridade</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbTarefas">
+            <tr><td colspan="7" style="text-align:center;color:var(--fog);padding:40px">Carregando tarefas...</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <!-- FISCAL -->
+    <!-- ==================== FISCAL ==================== -->
     <div class="page" id="fiscal">
+      <div class="sec-title">Departamento Fiscal</div>
+      <div class="sec-sub">Gestão de obrigações, apurações e planejamento tributário</div>
+
       <div class="grid-2">
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Obrigações Acessórias</div>
+            <div class="card-title">📋 Obrigações Fiscais Mensais</div>
           </div>
-          <div class="checklist" id="checkObrig">
-            <div class="check-item" onclick="toggleCheck(this)">
+          <div class="checklist" id="fiscalMensal">
+            <div class="check-item" onclick="toggleCheck(this,'fiscal')">
               <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-              <div class="check-text">SPED Fiscal (ICMS/IPI)</div>
-              <div class="check-meta">Mensal</div>
+              <div class="check-text">Apuração do Simples Nacional / DAS</div>
             </div>
-            <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-item" onclick="toggleCheck(this,'fiscal')">
               <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-              <div class="check-text">SPED Contábil (ECD)</div>
-              <div class="check-meta">Anual</div>
+              <div class="check-text">Apuração IRPJ/CSLL (estimativa ou LP)</div>
             </div>
-            <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-item" onclick="toggleCheck(this,'fiscal')">
               <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-              <div class="check-text">EFD-Reinf</div>
-              <div class="check-meta">Mensal</div>
+              <div class="check-text">PIS/COFINS apurados e recolhidos</div>
             </div>
-            <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-item" onclick="toggleCheck(this,'fiscal')">
               <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-              <div class="check-text">DCTFWeb</div>
-              <div class="check-meta">Mensal</div>
+              <div class="check-text">ISS municipal emitido e recolhido</div>
             </div>
-            <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-item" onclick="toggleCheck(this,'fiscal')">
               <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-              <div class="check-text">DIRF</div>
-              <div class="check-meta">Anual</div>
+              <div class="check-text">ICMS apurado conforme regime</div>
             </div>
-            <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-item" onclick="toggleCheck(this,'fiscal')">
               <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-              <div class="check-text">ECF (Escrituração Contábil Fiscal)</div>
-              <div class="check-meta">Anual</div>
+              <div class="check-text">Nota Fiscal Eletrônica (NF-e/NFS-e) conferida</div>
             </div>
           </div>
         </div>
+        
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Alertas Fiscais</div>
+            <div class="card-title">📅 Obrigações Anuais</div>
           </div>
-          <div id="alertasFiscal" style="display:flex;flex-direction:column;gap:10px">
-            <div style="padding:12px;background:rgba(245,158,11,.08);border-left:3px solid var(--amber);border-radius:0 var(--r) var(--r) 0">
-              <div style="font-weight:600;color:var(--amber);font-size:12px;margin-bottom:4px">⚠️ Prazo Próximo</div>
-              <div style="font-size:13px;color:var(--snow)">SPED Fiscal vence em 5 dias</div>
+          <div class="checklist" id="fiscalAnual">
+            <div class="check-item" onclick="toggleCheck(this,'fiscal')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">IRPJ/CSLL — declaração anual (ECF)</div>
             </div>
-            <div style="padding:12px;background:rgba(239,68,68,.08);border-left:3px solid var(--red);border-radius:0 var(--r) var(--r) 0">
-              <div style="font-weight:600;color:var(--red);font-size:12px;margin-bottom:4px">❌ Pendência</div>
-              <div style="font-size:13px;color:var(--snow)">EFD-Reinf do mês anterior não transmitida</div>
+            <div class="check-item" onclick="toggleCheck(this,'fiscal')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">PIS/COFINS — reconsolidação anual</div>
             </div>
-            <div style="padding:12px;background:rgba(0,201,167,.08);border-left:3px solid var(--a2);border-radius:0 var(--r) var(--r) 0">
-              <div style="font-weight:600;color:var(--a2);font-size:12px;margin-bottom:4px">✅ Em Dia</div>
-              <div style="font-size:13px;color:var(--snow)">DCTFWeb transmitida com sucesso</div>
+            <div class="check-item" onclick="toggleCheck(this,'fiscal')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Declaração de Débitos e Créditos Tributários (DCTF)</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'fiscal')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">DIRF entregue dentro do prazo</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'fiscal')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">DIRPF sócios com pró-labore</div>
             </div>
           </div>
         </div>
@@ -741,53 +998,634 @@ textarea.form-input{resize:vertical;min-height:80px}
 
       <div class="card" style="margin-top:16px">
         <div class="card-head">
-          <div class="card-title">Calendário Fiscal</div>
+          <div class="card-title">📝 Notas e Observações do Departamento</div>
         </div>
-        <div class="grid-4" id="calFiscal">
-          <div class="card" style="background:var(--ink3)">
-            <div class="card-title-sm" style="color:var(--a2);margin-bottom:8px">JAN</div>
-            <div style="font-size:12px;color:var(--fog);line-height:1.8">
-              • SPED Fiscal (15)<br>
-              • EFD-Reinf (20)<br>
-              • DCTFWeb (15)
+        <div class="form-group">
+          <label class="form-label">Pendências e Notas Internas</label>
+          <textarea class="form-textarea" id="fiscalNotas" placeholder="Digite observações sobre o departamento fiscal..." onblur="salvarNotas('fiscal')"></textarea>
+        </div>
+        <div class="form-grid" style="margin-top:12px">
+          <div class="form-group">
+            <label class="form-label">Responsável pelo Departamento</label>
+            <input type="text" class="form-input" id="fiscalResp" placeholder="Nome" onblur="salvarNotas('fiscal')">
+          </div>
+          <div class="form-group">
+            <label class="form-label">E-mail do Departamento</label>
+            <input type="email" class="form-input" id="fiscalEmail" placeholder="email@empresa.com" onblur="salvarNotas('fiscal')">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CONTÁBIL ==================== -->
+    <div class="page" id="contabil">
+      <div class="sec-title">Departamento Contábil</div>
+      <div class="sec-sub">Escrituração, demonstrações financeiras e controles contábeis</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📒 Obrigações Contábeis</div>
+          </div>
+          <div class="checklist" id="contabilObrig">
+            <div class="check-item" onclick="toggleCheck(this,'contabil')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Escrituração contábil em dia (ECD)</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'contabil')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Balancetes mensais conciliados</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'contabil')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">DRE e Balanço Patrimonial elaborados</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'contabil')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Controle de ativos e depreciação</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'contabil')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Conciliação bancária atualizada</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'contabil')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Budget vs realizado monitorado</div>
             </div>
           </div>
-          <div class="card" style="background:var(--ink3)">
-            <div class="card-title-sm" style="color:var(--a2);margin-bottom:8px">FEV</div>
-            <div style="font-size:12px;color:var(--fog);line-height:1.8">
-              • SPED Fiscal (15)<br>
-              • EFD-Reinf (20)<br>
-              • DIRF (28)
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🗓️ Entregas SPED</div>
+          </div>
+          <div class="checklist" id="contabilSped">
+            <div class="check-item" onclick="toggleCheck(this,'contabil')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">ECD — Escrituração Contábil Digital entregue</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'contabil')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">ECF — Escrituração Contábil Fiscal entregue</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'contabil')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">SPED Fiscal (EFD-ICMS/IPI) em dia</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'contabil')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">EFD-Contribuições (PIS/COFINS) entregue</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'contabil')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Arquivos SPED validados sem erros críticos</div>
             </div>
           </div>
-          <div class="card" style="background:var(--ink3)">
-            <div class="card-title-sm" style="color:var(--a2);margin-bottom:8px">MAR</div>
-            <div style="font-size:12px;color:var(--fog);line-height:1.8">
-              • SPED Fiscal (15)<br>
-              • EFD-Reinf (20)<br>
-              • ECF (31)
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <div class="card-title">📝 Notas do Departamento Contábil</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observações Internas</label>
+          <textarea class="form-textarea" id="contabilNotas" placeholder="Digite observações..." onblur="salvarNotas('contabil')"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TRABALHISTA ==================== -->
+    <div class="page" id="trabalhista">
+      <div class="sec-title">Departamento Trabalhista</div>
+      <div class="sec-sub">eSocial, folha de pagamento e obrigações trabalhistas</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">👷 Obrigações Trabalhistas</div>
+          </div>
+          <div class="checklist" id="trabObrig">
+            <div class="check-item" onclick="toggleCheck(this,'trabalhista')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Folha de pagamento processada</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'trabalhista')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">FGTS recolhido (GFIP/SEFIP)</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'trabalhista')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">INSS retido e recolhido (GPS)</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'trabalhista')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Férias e 13º salário provisionados</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'trabalhista')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Horas extras e banco de horas controlados</div>
             </div>
           </div>
-          <div class="card" style="background:var(--ink3)">
-            <div class="card-title-sm" style="color:var(--a2);margin-bottom:8px">ABR</div>
-            <div style="font-size:12px;color:var(--fog);line-height:1.8">
-              • SPED Fiscal (15)<br>
-              • EFD-Reinf (20)<br>
-              • ECD (30)
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">💻 eSocial & Digitais</div>
+          </div>
+          <div class="checklist" id="trabEsocial">
+            <div class="check-item" onclick="toggleCheck(this,'trabalhista')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">eSocial — eventos transmitidos sem pendência</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'trabalhista')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">EFD-Reinf (retenções trabalhistas)</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'trabalhista')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">CAGED — admissões/demissões informadas</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'trabalhista')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">PPP — Perfil Profissiográfico Previdenciário</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'trabalhista')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">PCMSO e PPRA/PGR atualizados</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'trabalhista')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">LTCAT revisado (se aplicável)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <div class="card-title">📝 Notas do Departamento Trabalhista</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observações Internas</label>
+          <textarea class="form-textarea" id="trabalhistaNotas" placeholder="Digite observações..." onblur="salvarNotas('trabalhista')"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SOCIETÁRIO ==================== -->
+    <div class="page" id="societario">
+      <div class="sec-title">Departamento Societário</div>
+      <div class="sec-sub">Documentação legal, JUCEG/JUCESP, alterações contratuais</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📜 Documentação Societária</div>
+          </div>
+          <div class="checklist" id="socDoc">
+            <div class="check-item" onclick="toggleCheck(this,'societario')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Contrato/Estatuto Social atualizado</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'societario')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Alterações registradas na Junta Comercial</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'societario')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Livro de Atas e Registros atualizado</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'societario')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Quadro de sócios atualizado no CNPJ</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🔑 Licenças e Registros</div>
+          </div>
+          <div class="checklist" id="socLic">
+            <div class="check-item" onclick="toggleCheck(this,'societario')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Alvará de funcionamento vigente</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'societario')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Licença sanitária/ambiental (se aplicável)</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'societario')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Inscrição Municipal ativa</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'societario')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Certificado digital A1/A3 válido</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'societario')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Registro em órgãos de classe (CRC, CRA...)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <div class="card-title">📝 Notas do Departamento Societário</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observações Internas</label>
+          <textarea class="form-textarea" id="societarioNotas" placeholder="Digite observações..." onblur="salvarNotas('societario')"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== COMPLIANCE ==================== -->
+    <div class="page" id="compliance">
+      <div class="sec-title">Compliance & Gestão de Riscos</div>
+      <div class="sec-sub">Conformidade legal, LGPD, riscos e controles internos</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📋 Compliance Fiscal</div>
+            <span class="tag tag-amber" id="compFiscalTag">0/6</span>
+          </div>
+          <div class="checklist" id="compFiscal">
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Apuração mensal de impostos em dia</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">NF-e / NFS-e configuradas corretamente</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Declarações entregues sem pendências</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Parcelamentos em dia (se houver)</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Créditos de PIS/COFINS apurados</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Recuperação de tributos verificada</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">👥 Compliance Trabalhista</div>
+            <span class="tag tag-amber" id="compTrabTag">0/6</span>
+          </div>
+          <div class="checklist" id="compTrab">
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Registro de funcionários (CTPS/eSocial)</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">PPP — Perfil Profissiográfico Previdenciário</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Folha de pagamento em dia</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">FGTS e GPS recolhidos corretamente</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Férias e rescisões em conformidade</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">eSocial sem pendências</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📒 Compliance Contábil</div>
+            <span class="tag tag-amber" id="compContTag">0/6</span>
+          </div>
+          <div class="checklist" id="compCont">
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Escrituração contábil em dia (ECD)</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Balancetes mensais conciliados</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Controle de ativos e depreciação</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Relatórios gerenciais mensais</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Conciliação bancária atualizada</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">ECF e ECD entregues no prazo</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🏛️ Compliance Societário</div>
+            <span class="tag tag-amber" id="compSocTag">0/6</span>
+          </div>
+          <div class="checklist" id="compSoc">
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Contrato/Estatuto Social atualizado</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Inscrições municipais e estaduais em dia</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Alvará de funcionamento vigente</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Certificado digital A1/A3 válido</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Livro de Atas e Registros</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">LGPD — Política de privacidade implementada</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🔒 LGPD & Privacidade</div>
+            <span class="tag tag-amber" id="compLgpdTag">0/5</span>
+          </div>
+          <div class="checklist" id="compLgpd">
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Mapeamento de dados pessoais realizado</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">DPO (Encarregado) designado</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Políticas de privacidade publicadas</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Contratos com fornecedores de TI revisados</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Plano de resposta a incidentes definido</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">💻 Obrigações Digitais</div>
+            <span class="tag tag-amber" id="compDigTag">0/5</span>
+          </div>
+          <div class="checklist" id="compDig">
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Certificado digital A1/A3 válido e vigente</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Sistema de backup de dados em funcionamento</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Acesso aos portais gov (e-CAC, SPED)</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">Procuração eletrônica outorgada</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'compliance')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">MFE/SAT ativo (varejo/NFC-e)</div>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- DIAGNÓSTICO -->
+    <!-- ==================== DIAGNÓSTICO ==================== -->
     <div class="page" id="diagnostico">
+      <div class="sec-title">Diagnóstico Tributário</div>
+      <div class="sec-sub">Análise do regime e situação fiscal</div>
+
       <div class="card" style="margin-bottom:16px">
         <div class="card-head">
-          <div>
-            <div class="card-title">Diagnóstico Tributário</div>
-            <div class="card-sub">Análise completa da situação fiscal</div>
+          <div class="card-title">⚖️ Regime Tributário Atual</div>
+        </div>
+        <div class="grid-3">
+          <div class="regime-opt" id="regSimples" onclick="setRegime('simples')">
+            <div class="regime-dot" style="background:var(--a2)"></div>
+            <div class="regime-name">Simples Nacional</div>
+            <div class="regime-desc">Até R$ 4,8M/ano</div>
           </div>
+          <div class="regime-opt" id="regPresumido" onclick="setRegime('presumido')">
+            <div class="regime-dot" style="background:var(--blue)"></div>
+            <div class="regime-name">Lucro Presumido</div>
+            <div class="regime-desc">Até R$ 78M/ano</div>
+          </div>
+          <div class="regime-opt" id="regReal" onclick="setRegime('real')">
+            <div class="regime-dot" style="background:var(--amber)"></div>
+            <div class="regime-name">Lucro Real</div>
+            <div class="regime-desc">Obrigatório >R$78M</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">💸 Tributos e Alíquotas</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Alíquota Efetiva Atual (%)</label>
+              <input type="number" class="form-input" id="dAliq" placeholder="0,00" onblur="salvarDiag()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">IRPJ/CSLL — Estimativa mensal (R$)</label>
+              <input type="number" class="form-input" id="dIrpj" placeholder="0,00" onblur="salvarDiag()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">PIS/COFINS — Regime</label>
+              <select class="form-select" id="dPis" onchange="salvarDiag()">
+                <option value="">Selecione...</option>
+                <option value="cumulativo">Cumulativo</option>
+                <option value="nao-cumulativo">Não Cumulativo</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">ICMS — Modalidade</label>
+              <select class="form-select" id="dIcms" onchange="salvarDiag()">
+                <option value="">Selecione...</option>
+                <option value="substituto">Substituto Tributário</option>
+                <option value="normal">Apuração Normal</option>
+                <option value="isento">Isento</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">ISS — Alíquota Municipal</label>
+              <input type="number" class="form-input" id="dIss" placeholder="0,00" onblur="salvarDiag()">
+            </div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🚨 Situação Fiscal</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Dívida Tributária Ativa (R$)</label>
+              <input type="number" class="form-input" id="dDivida" placeholder="0,00" onblur="salvarDiag()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Parcelamentos em vigor</label>
+              <select class="form-select" id="dParcela" onchange="salvarDiag()">
+                <option value="nao">Não</option>
+                <option value="sim">Sim</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Certidões Negativas</label>
+              <select class="form-select" id="dCertidao" onchange="salvarDiag()">
+                <option value="ok">Todas OK</option>
+                <option value="pendente">Pendente</option>
+                <option value="negativa">Com restrição</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contencioso Fiscal (R$)</label>
+              <input type="number" class="form-input" id="dContencioso" placeholder="0,00" onblur="salvarDiag()">
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label class="form-label">Última autuação fiscal</label>
+              <input type="text" class="form-input" id="dAutuacao" placeholder="Descreva..." onblur="salvarDiag()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📂 Obrigações Acessórias</div>
+          </div>
+          <div class="checklist" id="diagObrig">
+            <div class="check-item" onclick="toggleCheck(this,'diagnostico')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">SPED Contábil</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'diagnostico')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">SPED Fiscal (EFD)</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'diagnostico')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">ECD / ECF</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'diagnostico')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">eSocial</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'diagnostico')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">EFD-Reinf</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this,'diagnostico')">
+              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="check-text">DCTF Web</div>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label class="form-label">Observações</label>
+            <textarea class="form-textarea" id="dObs" placeholder="Observações sobre obrigações..." onblur="salvarDiag()"></textarea>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🎯 Planejamento Fiscal</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group" style="grid-column:1/-1">
+              <label class="form-label">Regime ideal recomendado</label>
+              <select class="form-select" id="dIdeal" onchange="salvarDiag()">
+                <option value="">Selecione...</option>
+                <option value="simples">Simples Nacional</option>
+                <option value="presumido">Lucro Presumido</option>
+                <option value="real">Lucro Real</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Economia tributária estimada (R$)</label>
+              <input type="number" class="form-input" id="dEconomia" placeholder="0,00" onblur="salvarDiag()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Prioridade</label>
+              <select class="form-select" id="dPrior" onchange="salvarDiag()">
+                <option value="baixa">Baixa</option>
+                <option value="media">Média</option>
+                <option value="alta">Alta</option>
+                <option value="urgente">Urgente</option>
+              </select>
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label class="form-label">Incentivos / Benefícios Fiscais</label>
+              <input type="text" class="form-input" id="dIncentivo" placeholder="Ex: Lei do Bem, PADIS..." onblur="salvarDiag()">
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label class="form-label">Recomendações e Notas do Consultor</label>
+              <textarea class="form-textarea" id="dRecomenda" placeholder="Digite suas recomendações..." onblur="salvarDiag()"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <div class="card-title">📊 Score & Resultados</div>
           <div class="progress-ring" style="width:60px;height:60px">
             <svg width="60" height="60" viewBox="0 0 60 60">
               <circle class="bg" cx="30" cy="30" r="26" stroke-width="5"/>
@@ -798,127 +1636,19 @@ textarea.form-input{resize:vertical;min-height:80px}
             </div>
           </div>
         </div>
-        
-        <div class="checklist" style="margin-top:16px" id="diagCheck">
-          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
-            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="check-text">Regularidade fiscal atualizada (CNPJ ativo)</div>
+        <div class="form-grid" style="margin-top:16px">
+          <div class="form-group">
+            <label class="form-label">Score Fiscal (0-100)</label>
+            <input type="number" class="form-input" id="dScore" min="0" max="100" placeholder="0" onblur="salvarDiag();atualizaScore()">
           </div>
-          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
-            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="check-text">Obrigações acessórias em dia</div>
-          </div>
-          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
-            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="check-text">Apuração de impostos correta</div>
-          </div>
-          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
-            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="check-text">Documentação contábil organizada</div>
-          </div>
-          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
-            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="check-text">Contratos e notas fiscais adequados</div>
-          </div>
-          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
-            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="check-text">Benefícios fiscais aproveitados</div>
-          </div>
-          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
-            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="check-text">Planejamento tributário estruturado</div>
-          </div>
-          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
-            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="check-text">Processos internos documentados</div>
-          </div>
-          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
-            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="check-text">Equipe capacitada e treinada</div>
-          </div>
-          <div class="check-item" onclick="toggleCheck(this);calcDiagnostico()">
-            <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="check-text">Tecnologia e sistemas atualizados</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">Riscos Identificados</div>
-          </div>
-          <div id="diagRiscos" style="display:flex;flex-direction:column;gap:8px">
-            <div style="padding:10px 12px;background:rgba(239,68,68,.08);border-radius:var(--r);font-size:13px;color:var(--snow)">
-              <span style="color:var(--red);font-weight:600">Alto:</span> Pendências na Receita Federal
-            </div>
-            <div style="padding:10px 12px;background:rgba(245,158,11,.08);border-radius:var(--r);font-size:13px;color:var(--snow)">
-              <span style="color:var(--amber);font-weight:600">Médio:</span> Atraso em obrigações mensais
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">Oportunidades</div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <div style="padding:10px 12px;background:rgba(0,201,167,.08);border-radius:var(--r);font-size:13px;color:var(--snow)">
-              <span style="color:var(--a2);font-weight:600">Economia:</span> Aproveitar créditos de PIS/COFINS
-            </div>
-            <div style="padding:10px 12px;background:rgba(59,130,246,.08);border-radius:var(--r);font-size:13px;color:var(--snow)">
-              <span style="color:var(--blue);font-weight:600">Processo:</span> Automatizar SPED Fiscal
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ANÁLISE -->
-    <div class="page" id="analise">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">Comparativo de Regimes</div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Regime</th>
-                  <th>Alíquota Efetiva</th>
-                  <th>Carga Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="tag tag-green">Simples</span></td>
-                  <td id="aliqSimples">—</td>
-                  <td id="cargaSimples">—</td>
-                </tr>
-                <tr>
-                  <td><span class="tag tag-blue">Lucro Presumido</span></td>
-                  <td id="aliqPresumido">—</td>
-                  <td id="cargaPresumido">—</td>
-                </tr>
-                <tr>
-                  <td><span class="tag tag-purple">Lucro Real</span></td>
-                  <td id="aliqReal">—</td>
-                  <td id="cargaReal">—</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">Projeção de Economia</div>
-          </div>
-          <div style="padding:20px 0;text-align:center">
-            <div class="card-val" id="projEconomia" style="color:var(--a2)">R$ 0</div>
-            <div style="font-size:13px;color:var(--fog);margin-top:8px">Economia anual estimada com planejamento</div>
-            <div class="card-bar" style="margin-top:16px">
-              <div style="width:0%;background:var(--a2)" id="projBar"></div>
-            </div>
+          <div class="form-group">
+            <label class="form-label">Status Geral</label>
+            <select class="form-select" id="dStatus" onchange="salvarDiag()">
+              <option value="critico">🔴 Crítico</option>
+              <option value="atencao">🟡 Atenção</option>
+              <option value="regular">🟢 Regular</option>
+              <option value="excelente">🟢 Excelente</option>
+            </select>
           </div>
         </div>
       </div>
@@ -928,27 +1658,46 @@ textarea.form-input{resize:vertical;min-height:80px}
 </div>
 
 <script>
+// ===================== FIREBASE CONFIG =====================
+// Substitua pelas suas credenciais do Firebase
+const firebaseConfig = {
+  apiKey: "SUA_API_KEY",
+  authDomain: "SEU_PROJETO.firebaseapp.com",
+  databaseURL: "https://SEU_PROJETO-default-rtdb.firebaseio.com",
+  projectId: "SEU_PROJETO",
+  storageBucket: "SEU_PROJETO.appspot.com",
+  messagingSenderId: "000000000",
+  appId: "1:000000000:web:000000000000"
+};
+
+// Inicializa Firebase
+let db;
+let empresasRef;
+let tarefasRef;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  empresasRef = db.ref('empresas');
+  tarefasRef = db.ref('tarefas');
+} catch(e) {
+  console.error('Firebase não configurado:', e);
+  toast('⚠️ Configure o Firebase para sincronização em nuvem', 'err', 5000);
+}
+
 // ===================== ESTADO GLOBAL =====================
-const S = {
-  fd: JSON.parse(localStorage.getItem('a2_fd')) || {},
-  tarefas: JSON.parse(localStorage.getItem('a2_tarefas')) || [],
-  marcos: JSON.parse(localStorage.getItem('a2_marcos')) || [],
-  score: parseInt(localStorage.getItem('a2_score')) || 0,
-  page: localStorage.getItem('a2_page') || 'dash'
+const ST = {
+  empresas: {},
+  tarefas: {},
+  empresaAtual: null,
+  page: 'dash'
 };
 
 // ===================== UTILS =====================
 const $ = id => document.getElementById(id);
-const save = () => {
-  localStorage.setItem('a2_fd', JSON.stringify(S.fd));
-  localStorage.setItem('a2_tarefas', JSON.stringify(S.tarefas));
-  localStorage.setItem('a2_marcos', JSON.stringify(S.marcos));
-  localStorage.setItem('a2_score', S.score);
-  localStorage.setItem('a2_page', S.page);
-};
 
 function toast(msg, tipo='ok', dur=3000) {
   const area = $('toastArea');
+  if (!area) return;
   const div = document.createElement('div');
   div.className = `toast ${tipo}`;
   const cor = tipo==='ok' ? '#00C9A7' : '#EF4444';
@@ -967,21 +1716,13 @@ function toast(msg, tipo='ok', dur=3000) {
   }, dur);
 }
 
-function abrirModal(id) { $(id).classList.add('on'); }
-function fecharModal(id) { $(id).classList.remove('on'); }
-
-function nav(page, el) {
-  S.page = page;
-  save();
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
-  $(page).classList.add('on');
-  document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('on'));
-  if (el) el.classList.add('on');
-  $('pageTitle').textContent = {
-    dash:'Dashboard', clientes:'Clientes', tarefas:'Tarefas', 
-    fiscal:'Fiscal', diagnostico:'Diagnóstico', analise:'Análise'
-  }[page] || 'Dashboard';
-  upDash();
+function abrirModal(id) { 
+  const m = $(id); 
+  if(m) m.classList.add('on'); 
+}
+function fecharModal(id) { 
+  const m = $(id); 
+  if(m) m.classList.remove('on'); 
 }
 
 function mascaraCNPJ(el) {
@@ -993,454 +1734,780 @@ function mascaraCNPJ(el) {
   el.value = v;
 }
 
-function toggleCheck(el) {
-  el.classList.toggle('done');
-  const checks = document.querySelectorAll('.check-item.done');
-  // Atualiza score baseado em checks
-  const total = document.querySelectorAll('.check-item').length;
-  S.score = Math.round((checks.length / total) * 100);
-  save();
-  upDash();
-}
-
-// ===================== CLIENTES =====================
-function salvarCliente() {
-  const fd = {
-    razao: $('fRazao').value,
-    fantasia: $('fFantasia').value,
-    cnpj: $('fCnpj').value,
-    fundacao: $('fFundacao').value,
-    estado: $('fEstado').value,
-    cidade: $('fCidade').value,
-    funcionarios: $('fFunc').value,
-    porte: $('fPorte').value,
-    cnae: $('fCnae').value,
-    atividade: $('fAtiv').value,
-    faturamento: $('fFat').value,
-    lucro: $('fLucro').value,
-    responsavel: $('fResp').value,
-    cargo: $('fCargo').value,
-    email: $('fEmail').value,
-    telefone: $('fTel').value
-  };
-  if (!fd.razao) { toast('Informe a Razão Social', 'err'); return; }
-  S.fd = fd;
-  save();
-  toast('Cliente salvo com sucesso!', 'ok');
-  upDash();
-  upTabelaClientes();
-  calcLucro();
-}
-
-function limparForm() {
-  document.querySelectorAll('.form-input, .form-select').forEach(el => el.value = '');
-  S.fd = {};
-  save();
-  upDash();
-}
-
-function calcLucro() {
-  const fat = parseFloat($('fFat').value) || 0;
-  // Simulação: lucro baseado em porte
-  const porte = $('fPorte').value;
-  let margem = 8;
-  if (porte === 'MEI') margem = 25;
-  else if (porte === 'ME') margem = 15;
-  else if (porte === 'EPP') margem = 12;
-  else if (porte === 'Médio') margem = 10;
-  else if (porte === 'Grande') margem = 8;
-  $('fLucro').value = margem;
+// ===================== NAVEGAÇÃO =====================
+function nav(page, el) {
+  ST.page = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  const pg = $(page);
+  if(pg) pg.classList.add('on');
   
-  // Atualiza análise
-  if (fat > 0) {
-    const lucro = fat * (margem / 100);
-    const cargaSimples = fat * 0.12; // 12% estimado
-    const cargaPresumido = fat * 0.25;
-    const cargaReal = lucro * 0.34;
-    
-    $('aliqSimples').textContent = '12%';
-    $('cargaSimples').textContent = 'R$ ' + cargaSimples.toLocaleString('pt-BR');
-    $('aliqPresumido').textContent = '25%';
-    $('cargaPresumido').textContent = 'R$ ' + cargaPresumido.toLocaleString('pt-BR');
-    $('aliqReal').textContent = '34%';
-    $('cargaReal').textContent = 'R$ ' + cargaReal.toLocaleString('pt-BR');
-    
-    const economia = Math.max(0, cargaPresumido - cargaSimples);
-    $('projEconomia').textContent = 'R$ ' + economia.toLocaleString('pt-BR');
-    $('projBar').style.width = Math.min(100, (economia/fat)*500) + '%';
+  document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('on'));
+  if (el) el.classList.add('on');
+  
+  const titles = {
+    dash:'Dashboard', empresas:'Empresas', tarefas:'Tarefas',
+    fiscal:'Fiscal', contabil:'Contábil', trabalhista:'Trabalhista',
+    societario:'Societário', compliance:'Compliance',
+    diagnostico:'Diagnóstico'
+  };
+  $('pageTitle').textContent = titles[page] || 'Dashboard';
+  
+  if (page === 'empresas') carregarTabelaEmpresas();
+  if (page === 'tarefas') carregarTabelaTarefas();
+  if (page === 'dash') atualizarDashboard();
+}
+
+// ===================== EMPRESAS =====================
+function salvarEmpresa() {
+  const emp = {
+    id: 'emp_' + Date.now(),
+    razao: $('eRazao').value,
+    fantasia: $('eFantasia').value,
+    cnpj: $('eCnpj').value,
+    fundacao: $('eFundacao').value,
+    estado: $('eEstado').value,
+    cidade: $('eCidade').value,
+    funcionarios: $('eFunc').value,
+    porte: $('ePorte').value,
+    cnae: $('eCnae').value,
+    atividade: $('eAtiv').value,
+    faturamento: $('eFat').value,
+    lucro: $('eLucro').value,
+    responsavel: $('eResp').value,
+    cargo: $('eCargo').value,
+    email: $('eEmail').value,
+    telefone: $('eTel').value,
+    criadoEm: new Date().toISOString(),
+    score: 0,
+    regime: '',
+    checks: {},
+    notas: {},
+    diagnostico: {}
+  };
+  
+  if (!emp.razao) { toast('Informe a Razão Social', 'err'); return; }
+  
+  // Salva no Firebase
+  if (db) {
+    empresasRef.child(emp.id).set(emp)
+      .then(() => {
+        toast('Empresa salva na nuvem!', 'ok');
+        fecharModal('modalEmpresa');
+        limparFormEmpresa();
+        carregarEmpresas();
+      })
+      .catch(err => {
+        toast('Erro ao salvar: ' + err.message, 'err');
+      });
+  } else {
+    // Fallback local
+    ST.empresas[emp.id] = emp;
+    toast('Empresa salva localmente (Firebase não configurado)', 'ok');
+    fecharModal('modalEmpresa');
+    limparFormEmpresa();
+    carregarEmpresas();
   }
 }
 
-function upTabelaClientes() {
-  const tb = $('tbClientes');
-  if (!S.fd.razao) {
-    tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--fog)">Nenhum cliente cadastrado</td></tr>';
+function limparFormEmpresa() {
+  ['eRazao','eFantasia','eCnpj','eFundacao','eCidade','eFunc','eCnae','eAtiv','eFat','eLucro','eResp','eCargo','eEmail','eTel'].forEach(id => {
+    const el = $(id);
+    if(el) el.value = '';
+  });
+  const est = $('eEstado');
+  if(est) est.value = '';
+  const porte = $('ePorte');
+  if(porte) porte.value = '';
+}
+
+function carregarEmpresas() {
+  const sel = $('selEmpresa');
+  if (!sel) return;
+  
+  if (db) {
+    empresasRef.once('value').then(snap => {
+      ST.empresas = snap.val() || {};
+      atualizarSelectEmpresas();
+      if (ST.page === 'empresas') carregarTabelaEmpresas();
+    });
+  } else {
+    atualizarSelectEmpresas();
+  }
+}
+
+function atualizarSelectEmpresas() {
+  const sel = $('selEmpresa');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">📋 Selecione uma empresa...</option>';
+  
+  Object.values(ST.empresas).forEach(emp => {
+    const opt = document.createElement('option');
+    opt.value = emp.id;
+    opt.textContent = emp.razao + (emp.fantasia ? ' (' + emp.fantasia + ')' : '');
+    if (ST.empresaAtual === emp.id) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function carregarEmpresa(id) {
+  if (!id) {
+    ST.empresaAtual = null;
+    atualizarDashboard();
     return;
   }
-  const fat = parseFloat(S.fd.faturamento || 0);
-  const score = S.score;
-  let status = '<span class="tag tag-green">Regular</span>';
-  if (score < 50) status = '<span class="tag tag-red">Crítico</span>';
-  else if (score < 80) status = '<span class="tag tag-amber">Atenção</span>';
+  ST.empresaAtual = id;
+  const emp = ST.empresas[id];
+  if (!emp) return;
   
-  tb.innerHTML = `
-    <tr>
-      <td><strong>${S.fd.razao}</strong><br><span style="font-size:11px;color:var(--fog)">${S.fd.fantasia || ''}</span></td>
-      <td>${S.fd.cnpj || '—'}</td>
-      <td>${S.fd.estado || '—'}</td>
-      <td>${fat ? 'R$ ' + fat.toLocaleString('pt-BR') : '—'}</td>
-      <td><strong>${score}</strong>/100</td>
-      <td>${status}</td>
-    </tr>
-  `;
+  // Preenche dados nos departamentos
+  preencherDepartamentos(emp);
+  toast(`Empresa carregada: ${emp.razao}`, 'ok');
+  atualizarDashboard();
+}
+
+function preencherDepartamentos(emp) {
+  // Preenche notas
+  if (emp.notas) {
+    Object.keys(emp.notas).forEach(depto => {
+      const notaEl = $(depto + 'Notas');
+      if (notaEl) notaEl.value = emp.notas[depto] || '';
+    });
+  }
+  
+  // Preenche checks
+  if (emp.checks) {
+    Object.keys(emp.checks).forEach(depto => {
+      const checks = emp.checks[depto] || [];
+      const container = document.querySelector('#' + depto + ' .checklist, #' + depto + 'Mensal, #' + depto + 'Anual, #' + depto + 'Obrig, #' + depto + 'Sped, #trabObrig, #trabEsocial, #socDoc, #socLic, #compFiscal, #compTrab, #compCont, #compSoc, #compLgpd, #compDig, #diagObrig');
+      if (container) {
+        const items = container.querySelectorAll('.check-item');
+        items.forEach((item, i) => {
+          if (checks[i]) item.classList.add('done');
+          else item.classList.remove('done');
+        });
+      }
+    });
+  }
+  
+  // Preenche diagnóstico
+  if (emp.diagnostico) {
+    const d = emp.diagnostico;
+    if (d.regime) setRegime(d.regime, false);
+    ['dAliq','dIrpj','dIss','dDivida','dContencioso','dAutuacao','dObs','dEconomia','dIncentivo','dRecomenda','dScore'].forEach(id => {
+      const el = $(id);
+      if (el && d[id]) el.value = d[id];
+    });
+    ['dPis','dIcms','dParcela','dCertidao','dIdeal','dPrior','dStatus'].forEach(id => {
+      const el = $(id);
+      if (el && d[id]) el.value = d[id];
+    });
+  }
+  
+  // Alerta regime
+  const alertReg = $('alertRegime');
+  if (alertReg) alertReg.style.display = (!emp.regime) ? 'flex' : 'none';
 }
 
 // ===================== TAREFAS =====================
-let filtroTarefa = 'todas';
-
 function salvarTarefa() {
   const t = {
-    id: Date.now(),
-    titulo: $('tfTitulo').value,
-    responsavel: $('tfResp').value,
-    prazo: $('tfPrazo').value,
-    prioridade: $('tfPrior').value,
-    status: $('tfStatus').value
+    id: 'tar_' + Date.now(),
+    empresaId: ST.empresaAtual || '',
+    titulo: $('tTitulo').value,
+    depto: $('tDepto').value,
+    responsavel: $('tResp').value,
+    prazo: $('tPrazo').value,
+    prioridade: $('tPrior').value,
+    status: 'a-fazer',
+    criadoEm: new Date().toISOString()
   };
+  
   if (!t.titulo) { toast('Informe o título da tarefa', 'err'); return; }
-  S.tarefas.push(t);
-  save();
-  toast('Tarefa criada!', 'ok');
-  fecharModal('modalTarefa');
-  $('tfTitulo').value = '';
-  upTarefas();
-  upDash();
+  
+  if (db) {
+    tarefasRef.child(t.id).set(t)
+      .then(() => {
+        toast('Tarefa criada!', 'ok');
+        fecharModal('modalTarefa');
+        $('tTitulo').value = '';
+        carregarTarefas();
+      })
+      .catch(err => toast('Erro: ' + err.message, 'err'));
+  } else {
+    ST.tarefas[t.id] = t;
+    toast('Tarefa salva localmente', 'ok');
+    fecharModal('modalTarefa');
+    $('tTitulo').value = '';
+    carregarTarefas();
+  }
 }
 
+function carregarTarefas() {
+  if (db) {
+    tarefasRef.once('value').then(snap => {
+      ST.tarefas = snap.val() || {};
+      if (ST.page === 'tarefas') carregarTabelaTarefas();
+      atualizarDashboard();
+    });
+  }
+}
+
+let filtroTarefa = 'todas';
 function filtrarTarefas(filtro, el) {
   filtroTarefa = filtro;
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
   if (el) el.classList.add('on');
-  upTarefas();
+  carregarTabelaTarefas();
 }
 
-function upTarefas() {
+function carregarTabelaTarefas() {
   const tb = $('tbTarefas');
-  let lista = S.tarefas;
+  if (!tb) return;
+  
+  let lista = Object.values(ST.tarefas);
+  if (ST.empresaAtual) {
+    lista = lista.filter(t => t.empresaId === ST.empresaAtual);
+  }
   if (filtroTarefa !== 'todas') {
     lista = lista.filter(t => t.status === filtroTarefa);
   }
+  
   if (lista.length === 0) {
-    tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--fog)">Nenhuma tarefa encontrada</td></tr>';
+    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--fog);padding:40px">Nenhuma tarefa encontrada</td></tr>';
     return;
   }
+  
   tb.innerHTML = lista.map(t => {
+    const emp = ST.empresas[t.empresaId];
+    const empNome = emp ? emp.razao : '—';
     const priorClass = t.prioridade==='urgente'?'tag-red':t.prioridade==='alta'?'tag-amber':'tag-blue';
     const statusClass = t.status==='concluida'?'tag-green':t.status==='andamento'?'tag-blue':'tag-amber';
-    const statusTxt = t.status==='concluida'?'Concluída':t.status==='andamento'?'Em Andamento':'Pendente';
+    const statusTxt = t.status==='concluida'?'Concluída':t.status==='andamento'?'Em Andamento':'A Fazer';
     return `
       <tr>
-        <td>${t.titulo}</td>
-        <td>${t.responsavel}</td>
+        <td><strong>${t.titulo}</strong></td>
+        <td>${empNome}</td>
+        <td>${t.depto}</td>
+        <td>${t.responsavel || '—'}</td>
         <td>${t.prazo ? new Date(t.prazo).toLocaleDateString('pt-BR') : '—'}</td>
         <td><span class="tag ${priorClass}">${t.prioridade.toUpperCase()}</span></td>
         <td><span class="tag ${statusClass}">${statusTxt}</span></td>
-        <td>
-          <button class="btn btn-sec btn-sm" onclick="delTarefa(${t.id})">Excluir</button>
-        </td>
       </tr>
     `;
   }).join('');
 }
 
-function delTarefa(id) {
-  S.tarefas = S.tarefas.filter(t => t.id !== id);
-  save();
-  upTarefas();
-  upDash();
-  toast('Tarefa removida', 'ok');
-}
-
-// ===================== MARCOS =====================
-function salvarMarco() {
-  const m = {
-    id: Date.now(),
-    nome: $('mcNome').value,
-    data: $('mcData').value,
-    responsavel: $('mcResp').value,
-    done: false
-  };
-  if (!m.nome) { toast('Informe o nome do marco', 'err'); return; }
-  S.marcos.push(m);
-  save();
-  toast('Marco criado!', 'ok');
-  fecharModal('modalMarco');
-  $('mcNome').value = '';
-  upMarcos();
-  upDash();
-}
-
-function upMarcos() {
-  const area = $('dashMarcos');
-  if (S.marcos.length === 0) {
-    area.innerHTML = '<div style="text-align:center;padding:20px;color:var(--fog);font-size:13px">Nenhum marco cadastrado</div>';
+// ===================== CHECKS & NOTAS =====================
+function toggleCheck(el, depto) {
+  el.classList.toggle('done');
+  if (!ST.empresaAtual) {
+    toast('Selecione uma empresa primeiro', 'err');
     return;
   }
-  area.innerHTML = S.marcos.map(m => `
-    <div class="tl-item">
-      <div class="tl-dot ${m.done?'done':''}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-      </div>
-      <div class="tl-date">${m.data ? new Date(m.data).toLocaleDateString('pt-BR') : 'Sem data'}</div>
-      <div class="tl-title">${m.nome}</div>
-      <div class="tl-desc">${m.responsavel}</div>
-    </div>
-  `).join('');
+  
+  const emp = ST.empresas[ST.empresaAtual];
+  if (!emp.checks) emp.checks = {};
+  if (!emp.checks[depto]) emp.checks[depto] = [];
+  
+  // Encontra índice do item
+  const container = el.parentElement;
+  const items = container.querySelectorAll('.check-item');
+  const idx = Array.from(items).indexOf(el);
+  
+  emp.checks[depto][idx] = el.classList.contains('done');
+  
+  // Salva
+  if (db) {
+    empresasRef.child(ST.empresaAtual + '/checks').set(emp.checks);
+  }
+  
+  calcularScore();
+  atualizarDashboard();
 }
 
-// ===================== DIAGNÓSTICO =====================
-function calcDiagnostico() {
-  const checks = document.querySelectorAll('#diagCheck .check-item.done');
-  const total = document.querySelectorAll('#diagCheck .check-item').length;
-  S.score = Math.round((checks.length / total) * 100);
-  save();
+function salvarNotas(depto) {
+  if (!ST.empresaAtual) return;
   
-  $('diagScore').textContent = S.score;
-  const circ = 2 * Math.PI * 26;
-  const offset = circ - (S.score / 100) * circ;
-  $('diagRing').style.strokeDashoffset = offset;
+  const emp = ST.empresas[ST.empresaAtual];
+  if (!emp.notas) emp.notas = {};
   
-  upDash();
+  const notaEl = $(depto + 'Notas');
+  if (notaEl) emp.notas[depto] = notaEl.value;
+  
+  const respEl = $(depto + 'Resp');
+  if (respEl) {
+    if (!emp.notas[depto + '_resp']) emp.notas[depto + '_resp'] = {};
+    emp.notas[depto + '_resp'] = respEl.value;
+  }
+  
+  const emailEl = $(depto + 'Email');
+  if (emailEl) {
+    if (!emp.notas[depto + '_email']) emp.notas[depto + '_email'] = {};
+    emp.notas[depto + '_email'] = emailEl.value;
+  }
+  
+  if (db) {
+    empresasRef.child(ST.empresaAtual + '/notas').set(emp.notas);
+  }
+}
+
+function salvarDiag() {
+  if (!ST.empresaAtual) return;
+  
+  const emp = ST.empresas[ST.empresaAtual];
+  if (!emp.diagnostico) emp.diagnostico = {};
+  
+  const campos = ['dAliq','dIrpj','dIss','dDivida','dContencioso','dAutuacao','dObs','dEconomia','dIncentivo','dRecomenda','dScore'];
+  campos.forEach(id => {
+    const el = $(id);
+    if (el) emp.diagnostico[id] = el.value;
+  });
+  
+  const selects = ['dPis','dIcms','dParcela','dCertidao','dIdeal','dPrior','dStatus'];
+  selects.forEach(id => {
+    const el = $(id);
+    if (el) emp.diagnostico[id] = el.value;
+  });
+  
+  if (db) {
+    empresasRef.child(ST.empresaAtual + '/diagnostico').set(emp.diagnostico);
+  }
+  
+  atualizaScore();
+}
+
+function setRegime(reg, salvar=true) {
+  document.querySelectorAll('.regime-opt').forEach(r => r.classList.remove('on'));
+  const el = $('reg' + reg.charAt(0).toUpperCase() + reg.slice(1));
+  if (el) el.classList.add('on');
+  
+  if (ST.empresaAtual && salvar) {
+    ST.empresas[ST.empresaAtual].regime = reg;
+    if (db) {
+      empresasRef.child(ST.empresaAtual + '/regime').set(reg);
+    }
+    const alertReg = $('alertRegime');
+    if (alertReg) alertReg.style.display = 'none';
+  }
+}
+
+function atualizaScore() {
+  const scoreEl = $('dScore');
+  if (!scoreEl) return;
+  const score = parseInt(scoreEl.value) || 0;
+  
+  const ring = $('diagRing');
+  if (ring) {
+    const circ = 2 * Math.PI * 26;
+    const offset = circ - (score / 100) * circ;
+    ring.style.strokeDashoffset = offset;
+  }
+  const num = $('diagScore');
+  if (num) num.textContent = score;
+  
+  if (ST.empresaAtual) {
+    ST.empresas[ST.empresaAtual].score = score;
+    if (db) {
+      empresasRef.child(ST.empresaAtual + '/score').set(score);
+    }
+  }
+}
+
+function calcularScore() {
+  if (!ST.empresaAtual) return;
+  const emp = ST.empresas[ST.empresaAtual];
+  let total = 0, done = 0;
+  
+  Object.values(emp.checks || {}).forEach(arr => {
+    arr.forEach(c => {
+      total++;
+      if (c) done++;
+    });
+  });
+  
+  const score = total > 0 ? Math.round((done / total) * 100) : 0;
+  emp.score = score;
+  
+  const dScore = $('dScore');
+  if (dScore) dScore.value = score;
+  
+  if (db) {
+    empresasRef.child(ST.empresaAtual + '/score').set(score);
+  }
+  
+  atualizaScore();
 }
 
 // ===================== DASHBOARD =====================
-function upDash() {
-  const fat = parseFloat(S.fd.faturamento || 0);
-  $('kpiFat').textContent = fat ? 'R$ ' + fat.toLocaleString('pt-BR') : 'R$ 0';
-  $('kpiCli').textContent = S.fd.razao ? '1' : '0';
-  
-  const pendentes = S.tarefas.filter(t => t.status !== 'concluida').length;
-  $('kpiTar').textContent = pendentes;
-  
-  $('kpiScore').textContent = S.score + '/100';
+function atualizarDashboard() {
+  const emp = ST.empresaAtual ? ST.empresas[ST.empresaAtual] : null;
   
   // Score ring
-  const circ = 2 * Math.PI * 52;
-  const offset = circ - (S.score / 100) * circ;
-  const ring = $('scoreRing');
+  const score = emp ? (emp.score || 0) : 0;
+  const ring = $('dashRing');
   if (ring) {
+    const circ = 2 * Math.PI * 62;
     ring.style.strokeDasharray = circ;
-    ring.style.strokeDashoffset = offset;
+    ring.style.strokeDashoffset = circ - (score / 100) * circ;
   }
-  $('scoreNum').textContent = S.score;
+  const num = $('dashScore');
+  if (num) num.textContent = score;
   
-  // Tarefas no dash
-  const dashTar = $('dashTarefas');
-  const recentes = S.tarefas.slice(-5).reverse();
-  if (recentes.length === 0) {
-    dashTar.innerHTML = '<div style="text-align:center;padding:20px;color:var(--fog);font-size:13px">Nenhuma tarefa cadastrada</div>';
-  } else {
-    dashTar.innerHTML = recentes.map(t => {
-      const statusColor = t.status==='concluida'?'var(--a2)':t.status==='andamento'?'var(--blue)':'var(--amber)';
-      return `
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.03)">
-          <div>
-            <div style="font-size:13px;font-weight:500;color:var(--white)">${t.titulo}</div>
-            <div style="font-size:11px;color:var(--fog)">${t.responsavel}</div>
-          </div>
-          <div style="width:8px;height:8px;border-radius:50%;background:${statusColor}"></div>
-        </div>
-      `;
-    }).join('');
+  // Data
+  const dataEl = $('dashData');
+  if (dataEl) {
+    const hoje = new Date().toLocaleDateString('pt-BR', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+    dataEl.textContent = emp 
+      ? `${emp.razao} · ${hoje}` 
+      : `Visão consolidada de todos os departamentos · ${hoje}`;
   }
   
-  upMarcos();
-  upTabelaClientes();
-  calcLucro();
+  // Alertas
+  const alertasEl = $('dashAlertas');
+  if (alertasEl) {
+    if (!emp) {
+      alertasEl.innerHTML = '<div style="padding:10px 12px;background:rgba(59,130,246,.08);border-radius:var(--r);font-size:12px;color:var(--snow)">Selecione uma empresa para ver alertas específicos</div>';
+    } else {
+      let html = '';
+      if (!emp.regime) html += '<div style="padding:10px 12px;background:rgba(245,158,11,.08);border-radius:var(--r);font-size:12px;color:var(--snow);margin-bottom:6px"><span style="color:var(--amber);font-weight:600">⚠️</span> Regime tributário não selecionado</div>';
+      if (emp.score < 50) html += '<div style="padding:10px 12px;background:rgba(239,68,68,.08);border-radius:var(--r);font-size:12px;color:var(--snow);margin-bottom:6px"><span style="color:var(--red);font-weight:600">❌</span> Score fiscal crítico (' + emp.score + '/100)</div>';
+      if (!html) html = '<div style="padding:10px 12px;background:rgba(0,201,167,.08);border-radius:var(--r);font-size:12px;color:var(--snow)"><span style="color:var(--a2);font-weight:600">✅</span> Nenhum alerta crítico</div>';
+      alertasEl.innerHTML = html;
+    }
+  }
+  
+  // Kanban
+  atualizarKanban();
+  
+  // Timeline
+  atualizarTimeline();
+  
+  // Notificações
+  const notif = Object.values(ST.tarefas).filter(t => t.status !== 'concluida').length;
+  const badge = $('notifBadge');
+  if (badge) badge.textContent = notif;
 }
 
-// ===================== EXPORTAR EXCEL — VERSÃO CORRIGIDA =====================
-function exportarExcel() {
-  const btns = ['xlsBtnTop','xlsBtnSidebar'];
-  btns.forEach(id => {
-    const b = $(id);
-    if (b) b.innerHTML = '⏳ Gerando...';
+function atualizarKanban() {
+  let lista = Object.values(ST.tarefas);
+  if (ST.empresaAtual) lista = lista.filter(t => t.empresaId === ST.empresaAtual);
+  
+  const afa = lista.filter(t => t.status === 'a-fazer');
+  const and = lista.filter(t => t.status === 'andamento');
+  const conc = lista.filter(t => t.status === 'concluida');
+  
+  $('kanbanAfa').textContent = afa.length;
+  $('kanbanAnd').textContent = and.length;
+  $('kanbanConc').textContent = conc.length;
+  
+  const render = arr => arr.length === 0 
+    ? '<div style="text-align:center;padding:20px;color:var(--fog);font-size:12px">Sem tarefas</div>'
+    : arr.map(t => `
+      <div class="kanban-card">
+        <div class="kanban-card-title">${t.titulo}</div>
+        <div class="kanban-card-meta">${t.depto} · ${t.responsavel || '—'}</div>
+      </div>
+    `).join('');
+  
+  const afaList = $('kanbanAfaList');
+  if(afaList) afaList.innerHTML = render(afa);
+  const andList = $('kanbanAndList');
+  if(andList) andList.innerHTML = render(and);
+  const concList = $('kanbanConcList');
+  if(concList) concList.innerHTML = render(conc);
+}
+
+function atualizarTimeline() {
+  const tl = $('dashTimeline');
+  if (!tl) return;
+  
+  let marcos = [];
+  Object.values(ST.tarefas).forEach(t => {
+    if (t.prazo && t.status !== 'concluida') {
+      marcos.push({
+        data: t.prazo,
+        titulo: t.titulo,
+        desc: `${t.depto} · ${t.responsavel || '—'}`
+      });
+    }
   });
+  
+  marcos.sort((a,b) => new Date(a.data) - new Date(b.data));
+  marcos = marcos.slice(0, 5);
+  
+  if (marcos.length === 0) {
+    tl.innerHTML = `
+      <div class="tl-item">
+        <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="tl-date">Sem prazos próximos</div>
+        <div class="tl-title">Nenhum marco pendente</div>
+        <div class="tl-desc">Cadastre tarefas com prazo para visualizar</div>
+      </div>
+    `;
+  } else {
+    tl.innerHTML = marcos.map(m => `
+      <div class="tl-item">
+        <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="tl-date">${new Date(m.data).toLocaleDateString('pt-BR')}</div>
+        <div class="tl-title">${m.titulo}</div>
+        <div class="tl-desc">${m.desc}</div>
+      </div>
+    `).join('');
+  }
+}
+
+// ===================== TABELA EMPRESAS =====================
+function carregarTabelaEmpresas() {
+  const tb = $('tbEmpresas');
+  if (!tb) return;
+  
+  const lista = Object.values(ST.empresas);
+  if (lista.length === 0) {
+    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--fog);padding:40px">Nenhuma empresa cadastrada</td></tr>';
+    return;
+  }
+  
+  tb.innerHTML = lista.map(emp => {
+    const fat = parseFloat(emp.faturamento || 0);
+    const score = emp.score || 0;
+    let statusTag = '<span class="tag tag-green">Regular</span>';
+    if (score < 50) statusTag = '<span class="tag tag-red">Crítico</span>';
+    else if (score < 80) statusTag = '<span class="tag tag-amber">Atenção</span>';
+    
+    return `
+      <tr style="cursor:pointer" onclick="selecionarEmpresa('${emp.id}')">
+        <td><strong>${emp.razao}</strong>${emp.fantasia ? '<br><span style="font-size:11px;color:var(--fog)">' + emp.fantasia + '</span>' : ''}</td>
+        <td>${emp.cnpj || '—'}</td>
+        <td>${emp.estado || '—'}</td>
+        <td>${emp.porte || '—'}</td>
+        <td>${fat ? 'R$ ' + fat.toLocaleString('pt-BR') : '—'}</td>
+        <td><strong>${score}</strong>/100</td>
+        <td>${statusTag}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function selecionarEmpresa(id) {
+  const sel = $('selEmpresa');
+  if (sel) sel.value = id;
+  carregarEmpresa(id);
+  nav('dash', document.querySelector('.sb-link'));
+}
+
+function buscarEmpresas() {
+  const q = $('buscaGlobal').value.toLowerCase();
+  const tb = $('tbEmpresas');
+  if (!tb) return;
+  
+  const lista = Object.values(ST.empresas).filter(emp => 
+    (emp.razao || '').toLowerCase().includes(q) ||
+    (emp.fantasia || '').toLowerCase().includes(q) ||
+    (emp.cnpj || '').includes(q)
+  );
+  
+  if (lista.length === 0) {
+    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--fog);padding:40px">Nenhuma empresa encontrada</td></tr>';
+    return;
+  }
+  
+  tb.innerHTML = lista.map(emp => {
+    const fat = parseFloat(emp.faturamento || 0);
+    const score = emp.score || 0;
+    let statusTag = '<span class="tag tag-green">Regular</span>';
+    if (score < 50) statusTag = '<span class="tag tag-red">Crítico</span>';
+    else if (score < 80) statusTag = '<span class="tag tag-amber">Atenção</span>';
+    
+    return `
+      <tr style="cursor:pointer" onclick="selecionarEmpresa('${emp.id}')">
+        <td><strong>${emp.razao}</strong>${emp.fantasia ? '<br><span style="font-size:11px;color:var(--fog)">' + emp.fantasia + '</span>' : ''}</td>
+        <td>${emp.cnpj || '—'}</td>
+        <td>${emp.estado || '—'}</td>
+        <td>${emp.porte || '—'}</td>
+        <td>${fat ? 'R$ ' + fat.toLocaleString('pt-BR') : '—'}</td>
+        <td><strong>${score}</strong>/100</td>
+        <td>${statusTag}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ===================== EXPORTAR EXCEL — VERSÃO FINAL =====================
+function exportarExcel() {
+  const btnOriginal = document.activeElement;
+  if (btnOriginal && btnOriginal.tagName === 'BUTTON') {
+    btnOriginal.innerHTML = '⏳ Gerando...';
+    btnOriginal.disabled = true;
+  }
 
   try {
-    // Verifica se a biblioteca XLSX está carregada
     if (typeof XLSX === 'undefined') {
-      throw new Error('Biblioteca XLSX não carregada. Aguarde e tente novamente.');
+      throw new Error('Biblioteca XLSX não carregada. Recarregue a página.');
     }
 
-    const f = S.fd || {};
-    const fat = parseFloat(f.faturamento || 0);
+    const emp = ST.empresaAtual ? ST.empresas[ST.empresaAtual] : null;
     const rows = [];
+    const empData = emp || {};
 
-    // Funções auxiliares
-    const emp = () => ['','','','','','',''];
-    const row = (k, v, k2, v2) => [k || '', String(v || ''), k2 || '', String(v2 || ''), '', '', ''];
+    // Helper
+    const row = (a, b, c, d, e, f, g) => [a || '', b || '', c || '', d || '', e || '', f || '', g || ''];
+    const empty = () => row('', '', '', '', '', '', '');
 
-    // Cabeçalho
-    rows.push(['RELATÓRIO DE DIAGNÓSTICO TRIBUTÁRIO — A2 CONSULTORES', '', '', '', '', '', '']);
-    rows.push(['Data:', new Date().toLocaleString('pt-BR'), '', 'Score Fiscal:', (S.score || 0) + '/100', '', '']);
-    rows.push(emp());
+    // ===== CABEÇALHO =====
+    rows.push(row('RELATÓRIO A2 CONSULTORES — DIAGNÓSTICO TRIBUTÁRIO', '', '', '', '', '', ''));
+    rows.push(row('Gerado em:', new Date().toLocaleString('pt-BR'), '', '', '', '', ''));
+    rows.push(empty());
 
-    // 1. DADOS DA EMPRESA
-    rows.push(['1. DADOS DA EMPRESA', '', '', '', '', '', '']);
-    rows.push(emp());
-    rows.push(row('Razão Social', f.razao, 'Nome Fantasia', f.fantasia));
-    rows.push(row('CNPJ', f.cnpj, 'Fundação', f.fundacao));
-    rows.push(row('Estado', f.estado, 'Cidade', f.cidade));
-    rows.push(row('Funcionários', f.funcionarios, 'Porte', f.porte));
-    rows.push(row('CNAE', f.cnae, 'Atividade', f.atividade));
-    rows.push(row('Faturamento Anual', fat ? 'R$ ' + fat.toLocaleString('pt-BR') : '—', 'Margem Lucro', (f.lucro || '—') + '%'));
-    rows.push(row('Responsável', f.responsavel, 'Cargo', f.cargo));
-    rows.push(row('E-mail', f.email, 'Telefone', f.telefone));
-    rows.push(emp());
+    // ===== 1. DADOS DA EMPRESA =====
+    rows.push(row('1. IDENTIFICAÇÃO DA EMPRESA', '', '', '', '', '', ''));
+    rows.push(empty());
+    rows.push(row('Razão Social:', empData.razao || 'Não selecionada', 'Nome Fantasia:', empData.fantasia || '—', '', '', ''));
+    rows.push(row('CNPJ:', empData.cnpj || '—', 'Fundação:', empData.fundacao || '—', '', '', ''));
+    rows.push(row('Estado:', empData.estado || '—', 'Cidade:', empData.cidade || '—', '', '', ''));
+    rows.push(row('Funcionários:', empData.funcionarios || '—', 'Porte:', empData.porte || '—', '', '', ''));
+    rows.push(row('CNAE:', empData.cnae || '—', 'Atividade:', empData.atividade || '—', '', '', ''));
+    const fat = parseFloat(empData.faturamento || 0);
+    rows.push(row('Faturamento Anual:', fat ? 'R$ ' + fat.toLocaleString('pt-BR') : '—', 'Lucro Estimado:', (empData.lucro || '—') + '%', '', '', ''));
+    rows.push(row('Responsável:', empData.responsavel || '—', 'Cargo:', empData.cargo || '—', '', '', ''));
+    rows.push(row('E-mail:', empData.email || '—', 'Telefone:', empData.telefone || '—', '', '', ''));
+    rows.push(empty());
 
-    // 2. SCORE E DIAGNÓSTICO
-    rows.push(['2. DIAGNÓSTICO FISCAL', '', '', '', '', '', '']);
-    rows.push(emp());
-    rows.push(['Score Geral:', (S.score || 0) + '/100', '', '', '', '', '']);
-    rows.push(['Status:', S.score >= 80 ? 'EXCELENTE' : S.score >= 50 ? 'REGULAR' : 'CRÍTICO', '', '', '', '', '']);
-    rows.push(emp());
+    // ===== 2. SCORE =====
+    const score = empData.score || 0;
+    rows.push(row('2. SCORE FISCAL', '', '', '', '', '', ''));
+    rows.push(empty());
+    rows.push(row('Score Geral:', score + '/100', 'Status:', score >= 80 ? 'EXCELENTE' : score >= 50 ? 'REGULAR' : 'CRÍTICO', '', '', ''));
+    rows.push(row('Regime Tributário:', empData.regime || 'Não definido', '', '', '', '', ''));
+    rows.push(empty());
 
-    // 3. TAREFAS
-    rows.push(['3. TAREFAS', '', '', '', '', '', '']);
-    rows.push(emp());
-    rows.push(['Título', 'Responsável', 'Prazo', 'Prioridade', 'Status', '', '']);
-    if (S.tarefas.length === 0) {
-      rows.push(['Nenhuma tarefa cadastrada', '', '', '', '', '', '']);
+    // ===== 3. DIAGNÓSTICO =====
+    const diag = empData.diagnostico || {};
+    rows.push(row('3. DIAGNÓSTICO TRIBUTÁRIO', '', '', '', '', '', ''));
+    rows.push(empty());
+    rows.push(row('Alíquota Efetiva:', (diag.dAliq || '—') + '%', 'IRPJ/CSLL Est.:', diag.dIrpj ? 'R$ ' + parseFloat(diag.dIrpj).toLocaleString('pt-BR') : '—', '', '', ''));
+    rows.push(row('PIS/COFINS Regime:', diag.dPis || '—', 'ICMS:', diag.dIcms || '—', '', '', ''));
+    rows.push(row('ISS Alíquota:', (diag.dIss || '—') + '%', 'Dívida Tributária:', diag.dDivida ? 'R$ ' + parseFloat(diag.dDivida).toLocaleString('pt-BR') : '—', '', '', ''));
+    rows.push(row('Parcelamentos:', diag.dParcela === 'sim' ? 'Sim' : 'Não', 'Certidões:', diag.dCertidao || '—', '', '', ''));
+    rows.push(row('Contencioso:', diag.dContencioso ? 'R$ ' + parseFloat(diag.dContencioso).toLocaleString('pt-BR') : '—', '', '', '', '', ''));
+    rows.push(row('Regime Ideal:', diag.dIdeal || '—', 'Economia Est.:', diag.dEconomia ? 'R$ ' + parseFloat(diag.dEconomia).toLocaleString('pt-BR') : '—', '', '', ''));
+    rows.push(row('Prioridade:', diag.dPrior || '—', 'Incentivos:', diag.dIncentivo || '—', '', '', ''));
+    rows.push(empty());
+
+    // ===== 4. CHECKLISTS POR DEPARTAMENTO =====
+    rows.push(row('4. CHECKLISTS POR DEPARTAMENTO', '', '', '', '', '', ''));
+    rows.push(empty());
+    
+    const deptoNames = {
+      fiscal: 'FISCAL', contabil: 'CONTÁBIL', trabalhista: 'TRABALHISTA',
+      societario: 'SOCIETÁRIO', compliance: 'COMPLIANCE', diagnostico: 'DIAGNÓSTICO'
+    };
+    
+    Object.keys(empData.checks || {}).forEach(depto => {
+      rows.push(row(deptoNames[depto] || depto.toUpperCase(), '', '', '', '', '', ''));
+      const checks = empData.checks[depto] || [];
+      const container = document.querySelector('#' + depto + ' .checklist, #' + depto + 'Mensal, #' + depto + 'Anual, #' + depto + 'Obrig');
+      if (container) {
+        const items = container.querySelectorAll('.check-text');
+        items.forEach((item, i) => {
+          rows.push(row('  [' + (checks[i] ? 'X' : ' ') + ']', item.textContent, '', '', '', '', ''));
+        });
+      }
+      rows.push(empty());
+    });
+
+    // ===== 5. TAREFAS =====
+    rows.push(row('5. TAREFAS', '', '', '', '', '', ''));
+    rows.push(empty());
+    rows.push(row('Título', 'Departamento', 'Responsável', 'Prazo', 'Prioridade', 'Status', ''));
+    
+    const tarefasEmp = Object.values(ST.tarefas).filter(t => !ST.empresaAtual || t.empresaId === ST.empresaAtual);
+    if (tarefasEmp.length === 0) {
+      rows.push(row('Nenhuma tarefa cadastrada', '', '', '', '', '', ''));
     } else {
-      S.tarefas.forEach(t => {
-        rows.push([
-          t.titulo || '',
-          t.responsavel || '',
+      tarefasEmp.forEach(t => {
+        rows.push(row(
+          t.titulo,
+          t.depto,
+          t.responsavel || '—',
           t.prazo ? new Date(t.prazo).toLocaleDateString('pt-BR') : '—',
-          (t.prioridade || '').toUpperCase(),
-          t.status === 'concluida' ? 'Concluída' : t.status === 'andamento' ? 'Em Andamento' : 'Pendente',
-          '', ''
-        ]);
+          t.prioridade.toUpperCase(),
+          t.status === 'concluida' ? 'Concluída' : t.status === 'andamento' ? 'Em Andamento' : 'A Fazer',
+          ''
+        ));
       });
     }
-    rows.push(emp());
+    rows.push(empty());
 
-    // 4. MARCOS
-    rows.push(['4. MARCOS', '', '', '', '', '', '']);
-    rows.push(emp());
-    rows.push(['Nome', 'Data Prevista', 'Responsável', '', '', '', '']);
-    if (S.marcos.length === 0) {
-      rows.push(['Nenhum marco cadastrado', '', '', '', '', '', '']);
-    } else {
-      S.marcos.forEach(m => {
-        rows.push([
-          m.nome || '',
-          m.data ? new Date(m.data).toLocaleDateString('pt-BR') : '—',
-          m.responsavel || '',
-          '', '', '', ''
-        ]);
-      });
-    }
+    // ===== 6. NOTAS =====
+    rows.push(row('6. NOTAS E OBSERVAÇÕES', '', '', '', '', '', ''));
+    rows.push(empty());
+    Object.keys(empData.notas || {}).forEach(key => {
+      if (!key.includes('_')) {
+        rows.push(row(deptoNames[key] || key.toUpperCase() + ':', empData.notas[key] || '—', '', '', '', '', ''));
+      }
+    });
 
-    // Cria workbook e sheet
+    // Cria workbook
     const ws = XLSX.utils.aoa_to_sheet(rows);
     const wb = XLSX.utils.book_new();
     
-    // Ajusta larguras das colunas
+    // Larguras
     ws['!cols'] = [
-      {wch: 30}, {wch: 25}, {wch: 15}, {wch: 20}, {wch: 15}, {wch: 10}, {wch: 10}
+      {wch: 35}, {wch: 30}, {wch: 20}, {wch: 20}, {wch: 15}, {wch: 15}, {wch: 10}
     ];
     
-    XLSX.utils.book_append_sheet(wb, ws, 'Diagnostico');
-
-    const nome = (f.razao || 'Empresa').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30);
+    XLSX.utils.book_append_sheet(wb, ws, 'Diagnostico A2');
+    
+    const nomeEmp = (empData.razao || 'Relatorio').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30);
     const dataStr = new Date().toISOString().split('T')[0];
     
-    // Usa writeFile com type binário para máxima compatibilidade
-    XLSX.writeFile(wb, `A2_Diagnostico_${nome}_${dataStr}.xlsx`, {
-      bookType: 'xlsx',
-      type: 'binary'
-    });
-
-    toast('✅ Relatório Excel gerado com sucesso!', 'ok');
+    XLSX.writeFile(wb, `A2_${nomeEmp}_${dataStr}.xlsx`);
+    
+    toast('✅ Excel gerado com sucesso!', 'ok');
 
   } catch (e) {
     console.error('Erro Excel:', e);
     toast('❌ Erro ao gerar Excel: ' + e.message, 'err');
   }
 
-  // Reset botões
-  btns.forEach(id => {
-    const b = $(id);
-    if (b) {
-      b.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> ${id==='xlsBtnTop' ? 'Excel' : 'Exportar Excel'}`;
-    }
-  });
-}
-
-// ===================== RESET =====================
-function resetarSistema() {
-  localStorage.clear();
-  S.fd = {};
-  S.tarefas = [];
-  S.marcos = [];
-  S.score = 0;
-  save();
-  fecharModal('modalReset');
-  toast('Sistema resetado!', 'ok');
-  setTimeout(() => location.reload(), 500);
-}
-
-// ===================== BUSCA =====================
-function buscarGlobal() {
-  const q = $('buscaGlobal').value.toLowerCase();
-  // Simples: destaca ou filtra conforme necessário
-}
-
-// ===================== RESTORE =====================
-function restore() {
-  // Preenche form se houver dados
-  const f = S.fd;
-  if (f.razao) $('fRazao').value = f.razao || '';
-  if (f.fantasia) $('fFantasia').value = f.fantasia || '';
-  if (f.cnpj) $('fCnpj').value = f.cnpj || '';
-  if (f.fundacao) $('fFundacao').value = f.fundacao || '';
-  if (f.estado) $('fEstado').value = f.estado || '';
-  if (f.cidade) $('fCidade').value = f.cidade || '';
-  if (f.funcionarios) $('fFunc').value = f.funcionarios || '';
-  if (f.porte) $('fPorte').value = f.porte || '';
-  if (f.cnae) $('fCnae').value = f.cnae || '';
-  if (f.atividade) $('fAtiv').value = f.atividade || '';
-  if (f.faturamento) $('fFat').value = f.faturamento || '';
-  if (f.lucro) $('fLucro').value = f.lucro || '';
-  if (f.responsavel) $('fResp').value = f.responsavel || '';
-  if (f.cargo) $('fCargo').value = f.cargo || '';
-  if (f.email) $('fEmail').value = f.email || '';
-  if (f.telefone) $('fTel').value = f.telefone || '';
-  
-  // Restaura página
-  const pag = S.page || 'dash';
-  const link = document.querySelector(`.sb-link[onclick*="'${pag}'"]`);
-  if (link) nav(pag, link);
-}
-
-function loadData() {
-  // Dados já carregados no objeto S
+  // Reset botão
+  if (btnOriginal && btnOriginal.tagName === 'BUTTON') {
+    setTimeout(() => {
+      btnOriginal.disabled = false;
+      btnOriginal.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> ${btnOriginal.id === 'xlsBtnTop' ? 'Excel' : 'Exportar Excel'}`;
+    }, 1000);
+  }
 }
 
 // ===================== INIT =====================
 function init() {
-  loadData();
-  restore();
-  upDash();
-  upTarefas();
-  calcDiagnostico();
+  // Carrega empresas do Firebase
+  carregarEmpresas();
+  carregarTarefas();
+  
+  // Listener em tempo real
+  if (db) {
+    empresasRef.on('value', snap => {
+      ST.empresas = snap.val() || {};
+      atualizarSelectEmpresas();
+      if (ST.empresaAtual && ST.empresas[ST.empresaAtual]) {
+        preencherDepartamentos(ST.empresas[ST.empresaAtual]);
+      }
+      if (ST.page === 'empresas') carregarTabelaEmpresas();
+      atualizarDashboard();
+    });
+    
+    tarefasRef.on('value', snap => {
+      ST.tarefas = snap.val() || {};
+      if (ST.page === 'tarefas') carregarTabelaTarefas();
+      atualizarDashboard();
+    });
+  }
   
   setTimeout(() => {
     const loader = $('pageLoader');
     if (loader) loader.classList.add('hidden');
-  }, 600);
+  }, 800);
 }
 
 init();
